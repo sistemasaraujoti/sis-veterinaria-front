@@ -1,0 +1,116 @@
+@if (abierto()) {
+  <!-- ========== modal "Registrar Serie" start ========== -->
+  <div
+    class="modal fade show d-block"
+    data-bs-theme="light"
+    tabindex="-1"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalSerieTitulo"
+  >
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalSerieTitulo">{{ serieEditar() ? 'Actualizar Serie' : 'Registrar Serie' }}</h5>
+          <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrar()"></button>
+        </div>
+
+        <div class="modal-body">
+          <div class="row">
+            <div class="col-md-5">
+              <div class="select-style-1">
+                <label>Comprobante <span class="text-danger">*</span></label>
+                <div class="select-position">
+                  <select class="light-bg" [disabled]="!!serieEditar()" [value]="codigo()" (change)="codigo.set($any($event.target).value)">
+                    <option value="">Seleccione un comprobante</option>
+                    @for (c of comprobantes(); track c.codigo) {
+                      <option [value]="c.codigo" [selected]="c.codigo === codigo()">{{ c.codigo }} - {{ c.descripcion }}</option>
+                    }
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="input-style-1">
+                <label>Serie <span class="text-danger">*</span></label>
+                <input type="text" placeholder="Ej. F001" maxlength="4" [value]="serie()" (input)="escribirSerie($event)" />
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="input-style-1">
+                <label>Último correlativo usado <span class="text-danger">*</span></label>
+                <input
+                  type="text"
+                  inputmode="numeric"
+                  placeholder="0"
+                  maxlength="8"
+                  [value]="correlativoInicial()"
+                  (input)="escribirCorrelativo($event)"
+                />
+              </div>
+            </div>
+          </div>
+
+          <p class="ayuda">
+            {{ ayudaSerie() }} Use 0 si la serie es nueva; otro número solo si continúa una numeración anterior.
+            @if (siguiente() !== null) {
+              El próximo comprobante será el <strong>{{ siguiente() }}</strong>.
+            }
+          </p>
+
+          @if (error()) {
+            <div class="alert alert-danger py-2" role="alert">{{ error() }}</div>
+          }
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="main-btn light-btn btn-hover" (click)="cerrar()">Cerrar</button>
+          <button type="button" class="main-btn primary-btn btn-hover" [disabled]="guardando()" (click)="registrar()">
+            {{ guardando() ? 'Guardando...' : serieEditar() ? 'Actualizar' : 'Registrar' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop fade show"></div>
+
+  @if (confirmando()) {
+    <!-- confirmación antes de guardar: solo se cierra con Sí o No -->
+    <div class="modal fade show d-block modal-confirmar" data-bs-theme="light" tabindex="-1" role="alertdialog" aria-modal="true" aria-labelledby="confirmarSerieTitulo">
+      <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+          <div class="modal-body text-center pb-3">
+            <h5 id="confirmarSerieTitulo" class="mb-2">{{ serieEditar() ? 'Actualizar serie' : 'Registrar serie' }}</h5>
+            <p class="mb-0">¿Seguro que desea {{ serieEditar() ? 'actualizar' : 'registrar' }} la serie <strong>{{ serie() }}</strong>?</p>
+          </div>
+          <div class="modal-footer justify-content-center">
+            <button type="button" class="main-btn primary-btn btn-hover" [disabled]="guardando()" (click)="confirmarGuardar()">
+              {{ guardando() ? 'Guardando...' : 'Sí' }}
+            </button>
+            <button type="button" class="main-btn light-btn btn-hover" [disabled]="guardando()" (click)="cancelarConfirmacion()">No</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-backdrop fade show backdrop-confirmar"></div>
+  }
+
+  @if (exito()) {
+    <!-- popup de éxito: se cierra con Aceptar -->
+    <div class="modal fade show d-block modal-confirmar" data-bs-theme="light" tabindex="-1" role="alertdialog" aria-modal="true" aria-labelledby="exitoSerieTitulo">
+      <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+          <div class="modal-body text-center pb-3">
+            <h5 id="exitoSerieTitulo" class="mb-2">{{ serieEditar() ? 'Actualizada con éxito' : 'Registrada con éxito' }}</h5>
+            <p class="mb-0">{{ exito() }}</p>
+          </div>
+          <div class="modal-footer justify-content-center">
+            <button type="button" class="main-btn primary-btn btn-hover" (click)="aceptarExito()">Aceptar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-backdrop fade show backdrop-confirmar"></div>
+  }
+  <!-- ========== modal "Registrar Serie" end ========== -->
+}

@@ -1,0 +1,112 @@
+<div class="title-wrapper pt-30">
+  <div class="row align-items-center">
+    <div class="col-md-6">
+      <div class="title"><h2>Reportes de Caja</h2></div>
+    </div>
+    <div class="col-md-6">
+      <div class="breadcrumb-wrapper">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a routerLink="/app/dashboard">Dashboard</a></li>
+            <li class="breadcrumb-item">Reportes Varios</li>
+            <li class="breadcrumb-item active" aria-current="page">Reportes de Caja</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-12">
+    <div class="card-style mb-30">
+      <h6 class="mb-1">Caja</h6>
+      <p class="text-sm mb-15 texto-suave">Elija el reporte, el rango de fechas y pulse Consultar. Cada caja se ubica por su fecha de apertura.</p>
+      <hr class="mt-0" />
+
+      <div class="mb-3 selector">
+        <label for="rep-nombre">Reporte</label>
+        <select id="rep-nombre" [value]="reporte()" (change)="elegirReporte($any($event.target).value)">
+          @for (r of reportes; track r.nombre) {
+            <option [value]="r.nombre" [selected]="r.nombre === reporte()">{{ r.etiqueta }}</option>
+          }
+        </select>
+      </div>
+
+      <app-filtros-reporte
+        [(desde)]="desde"
+        [(hasta)]="hasta"
+        [conPdf]="true"
+        [cargando]="cargando()"
+        [hayDatos]="!!tabla()"
+        [maxDias]="366"
+        (consultar)="consultar()"
+        (exportar)="exportar($event)"
+      >
+        @if (tiene('caja')) {
+          <div class="grupo-extra">
+            <label for="rep-caja">Caja (del rango de fechas)</label>
+            <select id="rep-caja" class="select-caja" (change)="idCaja.set($any($event.target).value)">
+              <option value="" [selected]="idCaja() === ''">
+                {{ cajas().length ? 'Seleccione una caja' : 'No hay cajas en el rango' }}
+              </option>
+              @for (c of cajas(); track c.idCaja) {
+                <option [value]="c.idCaja" [selected]="'' + c.idCaja === idCaja()">{{ etiquetaCaja(c) }}</option>
+              }
+            </select>
+          </div>
+        }
+        @if (tiene('usuario')) {
+          <div class="grupo-extra">
+            <label for="rep-usu">Usuario (abrió o cerró)</label>
+            <select id="rep-usu" (change)="codUsuario.set($any($event.target).value)">
+              <option value="" [selected]="codUsuario() === ''">Todos</option>
+              @for (u of usuarios(); track u.dni) {
+                <option [value]="u.dni" [selected]="u.dni === codUsuario()">{{ u.nombre }} {{ u.paterno }}</option>
+              }
+            </select>
+          </div>
+        }
+        @if (tiene('soloDiferencias')) {
+          <div class="grupo-extra">
+            <label for="rep-dif">Cajas</label>
+            <select id="rep-dif" (change)="soloDiferencias.set($any($event.target).value === 'S')">
+              <option value="N" [selected]="!soloDiferencias()">Todas</option>
+              <option value="S" [selected]="soloDiferencias()">Solo con diferencia</option>
+            </select>
+          </div>
+        }
+        @if (tiene('tipo')) {
+          <div class="grupo-extra">
+            <label for="rep-tipo">Tipo</label>
+            <select id="rep-tipo" (change)="tipo.set($any($event.target).value)">
+              <option value="" [selected]="tipo() === ''">Ingresos y egresos</option>
+              <option value="I" [selected]="tipo() === 'I'">Solo ingresos</option>
+              <option value="E" [selected]="tipo() === 'E'">Solo egresos</option>
+            </select>
+          </div>
+        }
+        @if (tiene('medio')) {
+          <div class="grupo-extra">
+            <label for="rep-medio">Medio de pago</label>
+            <select id="rep-medio" (change)="codTipoPago.set($any($event.target).value)">
+              <option value="" [selected]="codTipoPago() === ''">Todos</option>
+              @for (m of medios(); track m.codigo) {
+                <option [value]="m.codigo" [selected]="m.codigo === codTipoPago()">{{ m.descripcion }}</option>
+              }
+            </select>
+          </div>
+        }
+      </app-filtros-reporte>
+
+      @if (error()) {
+        <div class="alert alert-danger py-2 mt-20 mb-0" role="alert">{{ error() }}</div>
+      }
+    </div>
+  </div>
+</div>
+
+<!-- Hoja: lo que se ve es lo mismo que sale en el PDF y el Excel -->
+@if (tabla(); as t) {
+  <app-hoja-reporte [tabla]="t" [emitidoPor]="emitidoPor()" [emision]="emision()" />
+}

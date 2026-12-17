@@ -1,0 +1,66 @@
+// Modal de Bootstrap con el look de card-style de PlainAdmin (igual que el popup de la foto del producto)
+.modal-content {
+  border: 0;
+  border-radius: 10px;
+}
+
+.modal-header,
+.modal-footer {
+  border-color: var(--c-border, var(--c-border, #efefef));
+  padding: 20px 30px;
+}
+
+.modal-body {
+  padding: 30px;
+}
+
+.modal-footer {
+  gap: 10px;
+
+  > * {
+    margin: 0;
+  }
+}
+
+// Recuadro donde se ve el logo (fondo a cuadros para que se note la transparencia)
+.recuadro {
+  align-items: center;
+  background: repeating-conic-gradient(var(--c-surface-3, var(--c-surface-3, #f2f4f8)) 0% 25%, var(--c-surface, var(--c-surface, #fff)) 0% 50%) 50% / 16px 16px;
+  border: 1px dashed var(--c-border, var(--c-border, #c9d1de));
+  border-radius: 8px;
+  display: flex;
+  height: 220px;
+  justify-content: center;
+  margin-bottom: 20px;
+  overflow: hidden;
+
+  img {
+    max-height: 100%;
+    max-width: 100%;
+    object-fit: contain;
+  }
+
+  .vacio {
+    color: var(--c-muted, var(--c-muted, #8a94a6));
+    font-size: 14px;
+  }
+}
+
+.ayuda {
+  color: var(--c-muted, var(--c-muted, #8a94a6));
+  font-size: 12px;
+}
+
+// El tema oscuro de Bootstrap vuelve blanca la X (filter: invert); el modal es claro, así que se anula
+.modal-header .btn-close {
+  filter: none;
+}
+
+// Popups de confirmación y éxito apilados encima del modal principal (Bootstrap: modal 1055, backdrop 1050)
+.backdrop-confirmar {
+  z-index: 1060;
+}
+
+.modal-confirmar {
+  z-index: 1065;
+}

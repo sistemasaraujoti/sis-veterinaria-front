@@ -1,0 +1,137 @@
+<div class="title-wrapper pt-30">
+  <div class="row align-items-center">
+    <div class="col-md-6">
+      <div class="title"><h2>Reportes de Inventario</h2></div>
+    </div>
+    <div class="col-md-6">
+      <div class="breadcrumb-wrapper">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a routerLink="/app/dashboard">Dashboard</a></li>
+            <li class="breadcrumb-item">Reportes Varios</li>
+            <li class="breadcrumb-item active" aria-current="page">Reportes de Inventario</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-12">
+    <div class="card-style mb-30">
+      <h6 class="mb-1">Stock y movimientos</h6>
+      <p class="text-sm mb-15 texto-suave">Elija el reporte, sus filtros y pulse Consultar.</p>
+      <hr class="mt-0" />
+
+      <div class="mb-3 selector">
+        <label for="rep-nombre">Reporte</label>
+        <select id="rep-nombre" [value]="reporte()" (change)="elegirReporte($any($event.target).value)">
+          @for (r of reportes; track r.nombre) {
+            <option [value]="r.nombre" [selected]="r.nombre === reporte()">{{ r.etiqueta }}</option>
+          }
+        </select>
+      </div>
+
+      <app-filtros-reporte
+        [(desde)]="desde"
+        [(hasta)]="hasta"
+        [conFechas]="def().fechas"
+        [conPdf]="true"
+        [cargando]="cargando()"
+        [hayDatos]="!!tabla()"
+        [maxDias]="366"
+        (consultar)="consultar()"
+        (exportar)="exportar($event)"
+      >
+        @if (tiene('situacion')) {
+          <div class="grupo-extra">
+            <label for="rep-sit">Situación</label>
+            <select id="rep-sit" (change)="situacion.set($any($event.target).value)">
+              <option value="T" [selected]="situacion() === 'T'">Agotados y bajos</option>
+              <option value="A" [selected]="situacion() === 'A'">Solo agotados</option>
+              <option value="B" [selected]="situacion() === 'B'">Solo bajos</option>
+            </select>
+          </div>
+        }
+        @if (tiene('categoria')) {
+          <div class="grupo-extra">
+            <label for="rep-cat">Categoría</label>
+            <select id="rep-cat" (change)="idCategoria.set($any($event.target).value)">
+              <option value="" [selected]="idCategoria() === ''">Todas</option>
+              @for (c of categorias(); track c.idCategoria) {
+                <option [value]="c.idCategoria" [selected]="c.idCategoria === idCategoria()">{{ c.descripcion }}</option>
+              }
+            </select>
+          </div>
+        }
+        @if (tiene('nivel')) {
+          <div class="grupo-extra">
+            <label for="rep-niv">Detalle</label>
+            <select id="rep-niv" (change)="nivel.set($any($event.target).value)">
+              <option value="P" [selected]="nivel() === 'P'">Por producto</option>
+              <option value="T" [selected]="nivel() === 'T'">Por producto, material y talla</option>
+            </select>
+          </div>
+        }
+        @if (tiene('dias')) {
+          <div class="grupo-extra">
+            <label for="rep-dias">Sin ventas hace (días)</label>
+            <input id="rep-dias" type="number" min="1" max="3650" [value]="dias()" (input)="cambiarDias($any($event.target).value)" />
+          </div>
+        }
+        @if (tiene('producto')) {
+          <div class="grupo-extra buscador">
+            <label for="rep-prod">Producto (código o descripción)</label>
+            <input
+              id="rep-prod"
+              type="text"
+              autocomplete="off"
+              placeholder="Escriba al menos 2 caracteres"
+              [value]="textoProducto()"
+              (input)="escribirProducto($any($event.target).value)"
+            />
+            @if (sugerencias().length) {
+              <ul class="sugerencias" role="listbox">
+                @for (p of sugerencias(); track p.idProducto) {
+                  <li role="option" tabindex="0" (click)="elegirProducto(p)" (keydown.enter)="elegirProducto(p)">
+                    <b>{{ p.idProducto }}</b> · {{ p.descripcion }}
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+          @if (productoElegido()) {
+            <div class="grupo-extra">
+              <label for="rep-mat">Material</label>
+              <select id="rep-mat" (change)="elegirMaterial($any($event.target).value)">
+                <option value="" [selected]="idMaterial() === ''">Todos</option>
+                @for (m of materiales(); track m.id) {
+                  <option [value]="m.id" [selected]="m.id === idMaterial()">{{ m.nombre }}</option>
+                }
+              </select>
+            </div>
+            <div class="grupo-extra">
+              <label for="rep-tal">Talla</label>
+              <select id="rep-tal" (change)="idTalla.set($any($event.target).value)">
+                <option value="" [selected]="idTalla() === ''">Todas</option>
+                @for (t of tallas(); track t.id) {
+                  <option [value]="t.id" [selected]="t.id === idTalla()">{{ t.nombre }}</option>
+                }
+              </select>
+            </div>
+          }
+        }
+      </app-filtros-reporte>
+
+      @if (error()) {
+        <div class="alert alert-danger py-2 mt-20 mb-0" role="alert">{{ error() }}</div>
+      }
+    </div>
+  </div>
+</div>
+
+<!-- Hoja: lo que se ve es lo mismo que sale en el PDF y el Excel -->
+@if (tabla(); as t) {
+  <app-hoja-reporte [tabla]="t" [emitidoPor]="emitidoPor()" [emision]="emision()" />
+}

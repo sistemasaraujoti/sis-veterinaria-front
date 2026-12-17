@@ -1,0 +1,82 @@
+// Reportes de inventario. Los controles usan variables --c-* (tema claro/oscuro, regla de 46.3).
+.texto-suave {
+  color: var(--c-muted, #5a6d93);
+}
+
+.selector,
+.grupo-extra {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  label {
+    color: var(--c-muted, #5a6d93);
+    font-size: 12px;
+  }
+
+  select,
+  input {
+    background: var(--c-surface, #fff);
+    border: 1px solid var(--c-border, #dfe3ea);
+    border-radius: 4px;
+    color: var(--c-text, #5a6d93);
+    height: 38px;
+    padding: 0 10px;
+
+    &:focus {
+      border-color: #365cf5;
+      outline: none;
+    }
+  }
+}
+
+.selector select {
+  max-width: 340px;
+  min-width: 260px;
+}
+
+.grupo-extra select {
+  min-width: 160px;
+}
+
+.grupo-extra input[type='number'] {
+  width: 150px;
+}
+
+.buscador {
+  position: relative;
+
+  input {
+    min-width: 280px;
+  }
+}
+
+.sugerencias {
+  background: var(--c-surface, #fff);
+  border: 1px solid var(--c-border, #dfe3ea);
+  border-radius: 4px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+  left: 0;
+  list-style: none;
+  margin: 2px 0 0;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 4px 0;
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 20;
+
+  li {
+    color: var(--c-text, #5a6d93);
+    cursor: pointer;
+    font-size: 13px;
+    padding: 6px 10px;
+
+    &:hover,
+    &:focus {
+      background: var(--c-hover, rgba(54, 92, 245, 0.1));
+      outline: none;
+    }
+  }
+}

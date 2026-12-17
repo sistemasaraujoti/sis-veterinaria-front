@@ -1,0 +1,230 @@
+<!-- ========== title-wrapper start ========== -->
+<div class="title-wrapper pt-30">
+  <div class="row align-items-center">
+    <div class="col-md-6">
+      <div class="title">
+        <h2></h2>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="breadcrumb-wrapper">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+              <a routerLink="/app/dashboard">Dashboard</a>
+            </li>
+            <li class="breadcrumb-item">Configuración</li>
+            <li class="breadcrumb-item active" aria-current="page">Comprobantes</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ========== title-wrapper end ========== -->
+
+<div class="row">
+  <!-- ========== panel 1: tipos de comprobante ========== -->
+  <div class="col-12">
+    <div class="card-style mb-30">
+      <div class="d-flex justify-content-between align-items-center mb-15">
+        <h6 class="mb-0">Registro de Comprobantes</h6>
+        <button type="button" class="main-btn primary-btn-outline rounded-full btn-hover" (click)="nuevoComprobante()">
+          <span class="mdi mdi-plus-thick me-1"></span>
+          Nuevo
+        </button>
+      </div>
+      <hr class="mt-0" />
+
+      <div class="table-wrapper table-responsive">
+        <table class="excel-table">
+          <thead>
+            <tr>
+              <th><h6>Código</h6></th>
+              <th><h6>Descripción</h6></th>
+              <th><h6>Prefijo</h6></th>
+              <th><h6>SUNAT</h6></th>
+              <th><h6>Exige RUC</h6></th>
+              <th><h6>Estado</h6></th>
+              <th><h6>Opciones</h6></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of comprobantes(); track c.codigo) {
+              <tr [class.deshabilitado]="!habilitado(c.estado)">
+                <td>{{ c.codigo }}</td>
+                <td class="izquierda">{{ c.descripcion }}</td>
+                <td>{{ c.prefijoSerie }}</td>
+                <td>{{ c.esSunat ? 'Sí' : 'No' }}</td>
+                <td>{{ c.requiereRuc ? 'Sí' : 'No' }}</td>
+                <td>
+                  <span class="status-btn" [class.success-btn]="habilitado(c.estado)" [class.close-btn]="!habilitado(c.estado)">{{ textoEstado(c.estado) }}</span>
+                </td>
+                <td>
+                  <div class="action d-flex justify-content-center gap-2">
+                    @if (habilitado(c.estado)) {
+                      <button type="button" class="text-danger" title="Deshabilitar" (click)="pedirCambioComprobante(c)"><i class="lni lni-trash-can"></i></button>
+                    } @else {
+                      <button type="button" class="text-success" title="Habilitar" (click)="pedirCambioComprobante(c)"><i class="mdi mdi-check-circle-outline"></i></button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7">{{ cargandoComprobantes() ? 'Cargando comprobantes...' : 'No hay comprobantes registrados.' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== panel 2: series y correlativo ========== -->
+  <div class="col-12">
+    <div class="card-style mb-30">
+      <div class="d-flex justify-content-between align-items-center mb-15">
+        <h6 class="mb-0">Series de Comprobantes</h6>
+        <button type="button" class="main-btn primary-btn-outline rounded-full btn-hover" (click)="nuevaSerie()">
+          <span class="mdi mdi-plus-thick me-1"></span>
+          Nueva
+        </button>
+      </div>
+      <hr class="mt-0" />
+
+      <div class="table-wrapper table-responsive">
+        <table class="excel-table tabla-series">
+          <thead>
+            <tr>
+              <th><h6>Comprobante</h6></th>
+              <th><h6>Serie</h6></th>
+              <th><h6>Último correlativo</h6></th>
+              <th><h6>Siguiente</h6></th>
+              <th><h6>Estado</h6></th>
+              <th><h6>Opciones</h6></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (s of series(); track s.serie) {
+              <tr [class.deshabilitado]="!habilitado(s.estado)">
+                <td class="izquierda">{{ s.codigo }} - {{ s.descripcion }}</td>
+                <td>{{ s.serie }}</td>
+                <td>{{ s.correlativo }}</td>
+                <td>{{ s.siguiente }}</td>
+                <td>
+                  <span class="status-btn" [class.success-btn]="habilitado(s.estado)" [class.close-btn]="!habilitado(s.estado)">{{ textoEstado(s.estado) }}</span>
+                </td>
+                <td>
+                  <div class="action d-flex justify-content-center gap-2">
+                    <button type="button" class="text-primary" title="Editar" (click)="editarSerie(s)"><i class="lni lni-pencil"></i></button>
+                    @if (habilitado(s.estado)) {
+                      <button type="button" class="text-danger" title="Deshabilitar" (click)="pedirCambioSerie(s)"><i class="lni lni-trash-can"></i></button>
+                    } @else {
+                      <button type="button" class="text-success" title="Habilitar" (click)="pedirCambioSerie(s)"><i class="mdi mdi-check-circle-outline"></i></button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6">{{ cargandoSeries() ? 'Cargando series...' : 'No hay series registradas.' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-comprobante-form [(abierto)]="formComprobanteAbierto" (guardado)="comprobanteGuardado()" />
+<app-serie-form [(abierto)]="formSerieAbierto" [serieEditar]="serieEditando()" [comprobantes]="comprobantesHabilitados()" (guardado)="serieGuardada()" />
+
+@if (cambiandoComprobante(); as c) {
+  <!-- confirmación para habilitar / deshabilitar un comprobante: solo se cierra con Sí o No -->
+  <div class="modal fade show d-block" data-bs-theme="light" tabindex="-1" role="alertdialog" aria-modal="true" aria-labelledby="confirmarComprobanteEstadoTitulo">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content">
+        <div class="modal-body text-center pb-3">
+          <h5 id="confirmarComprobanteEstadoTitulo" class="mb-2">{{ habilitado(c.estado) ? 'Deshabilitar comprobante' : 'Habilitar comprobante' }}</h5>
+          <p class="mb-0">
+            ¿Desea {{ habilitado(c.estado) ? 'deshabilitar' : 'habilitar' }} el comprobante <strong>{{ c.descripcion }}</strong>?
+          </p>
+          @if (errorEstado()) {
+            <div class="alert alert-danger py-2 mt-15 mb-0" role="alert">{{ errorEstado() }}</div>
+          }
+        </div>
+        <div class="modal-footer justify-content-center">
+          <button type="button" class="main-btn primary-btn btn-hover" [disabled]="procesandoEstado()" (click)="confirmarCambioComprobante()">
+            {{ procesandoEstado() ? 'Procesando...' : 'Sí' }}
+          </button>
+          <button type="button" class="main-btn light-btn btn-hover" [disabled]="procesandoEstado()" (click)="cancelarCambioEstado()">No</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop fade show"></div>
+}
+
+@if (cambiandoSerie(); as s) {
+  <!-- confirmación para habilitar / deshabilitar una serie: solo se cierra con Sí o No -->
+  <div class="modal fade show d-block" data-bs-theme="light" tabindex="-1" role="alertdialog" aria-modal="true" aria-labelledby="confirmarSerieEstadoTitulo">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content">
+        <div class="modal-body text-center pb-3">
+          <h5 id="confirmarSerieEstadoTitulo" class="mb-2">{{ habilitado(s.estado) ? 'Deshabilitar serie' : 'Habilitar serie' }}</h5>
+          <p class="mb-0">
+            ¿Desea {{ habilitado(s.estado) ? 'deshabilitar' : 'habilitar' }} la serie <strong>{{ s.serie }}</strong>?
+          </p>
+          @if (errorEstado()) {
+            <div class="alert alert-danger py-2 mt-15 mb-0" role="alert">{{ errorEstado() }}</div>
+          }
+        </div>
+        <div class="modal-footer justify-content-center">
+          <button type="button" class="main-btn primary-btn btn-hover" [disabled]="procesandoEstado()" (click)="confirmarCambioSerie()">
+            {{ procesandoEstado() ? 'Procesando...' : 'Sí' }}
+          </button>
+          <button type="button" class="main-btn light-btn btn-hover" [disabled]="procesandoEstado()" (click)="cancelarCambioEstado()">No</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop fade show"></div>
+}
+
+@if (exitoComprobante()) {
+  <!-- popup de éxito tras habilitar / deshabilitar un comprobante: se cierra con Aceptar -->
+  <div class="modal fade show d-block" data-bs-theme="light" tabindex="-1" role="alertdialog" aria-modal="true" aria-labelledby="exitoComprobanteEstadoTitulo">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content">
+        <div class="modal-body text-center pb-3">
+          <h5 id="exitoComprobanteEstadoTitulo" class="mb-2">Operación exitosa</h5>
+          <p class="mb-0">{{ exitoComprobante() }}</p>
+        </div>
+        <div class="modal-footer justify-content-center">
+          <button type="button" class="main-btn primary-btn btn-hover" (click)="aceptarExitoComprobante()">Aceptar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop fade show"></div>
+}
+
+@if (exitoSerie()) {
+  <!-- popup de éxito tras habilitar / deshabilitar una serie: se cierra con Aceptar -->
+  <div class="modal fade show d-block" data-bs-theme="light" tabindex="-1" role="alertdialog" aria-modal="true" aria-labelledby="exitoSerieEstadoTitulo">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content">
+        <div class="modal-body text-center pb-3">
+          <h5 id="exitoSerieEstadoTitulo" class="mb-2">Operación exitosa</h5>
+          <p class="mb-0">{{ exitoSerie() }}</p>
+        </div>
+        <div class="modal-footer justify-content-center">
+          <button type="button" class="main-btn primary-btn btn-hover" (click)="aceptarExitoSerie()">Aceptar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop fade show"></div>
+}
