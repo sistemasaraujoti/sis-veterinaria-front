@@ -1,0 +1,62 @@
+// Campo de fecha dd/MM/yyyy (misma altura que los botones y selectores: 38px)
+:host {
+  display: inline-block;
+}
+
+.campo {
+  position: relative;
+  width: 140px;
+
+  input[type='text'] {
+    background: var(--c-surface, var(--c-surface, #fff));
+    border: 1px solid var(--c-border, var(--c-border, #dfe3ea));
+    border-radius: 4px;
+    height: 38px;
+    padding: 0 36px 0 10px;
+    width: 100%;
+
+    &:focus {
+      border-color: #365cf5;
+      outline: none;
+    }
+  }
+
+  // Fecha escrita completa pero imposible (por ejemplo 31/02/2026)
+  &.invalida input[type='text'] {
+    border-color: #d50100;
+  }
+
+  .calendario {
+    align-items: center;
+    background: transparent;
+    border: none;
+    color: var(--c-text, var(--c-text, #5d657b));
+    cursor: pointer;
+    display: flex;
+    font-size: 18px;
+    height: 38px;
+    justify-content: center;
+    padding: 0;
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 34px;
+
+    &:hover {
+      color: var(--c-primary, var(--c-primary, #365cf5));
+    }
+  }
+
+  // El selector nativo no se ve: solo sirve para que el calendario se abra junto al botón
+  .nativa {
+    border: 0;
+    bottom: 0;
+    height: 1px;
+    opacity: 0;
+    padding: 0;
+    pointer-events: none;
+    position: absolute;
+    right: 0;
+    width: 1px;
+  }
+}

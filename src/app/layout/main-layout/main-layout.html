@@ -1,0 +1,17 @@
+<!-- Sidebar modularizado -->
+<app-sidebar></app-sidebar>
+
+<main class="main-wrapper" [class.active]="sidebarState.active()">
+  <!-- Header modularizado -->
+  <app-header></app-header>
+
+  <!-- Contenido Dinámico de las Vistas (Dashboard, Pacientes, Citas, etc.) -->
+  <section class="section">
+    <div class="container-fluid">
+      <router-outlet></router-outlet>
+    </div>
+  </section>
+
+  <!-- Footer modularizado (opcional) -->
+  <app-footer></app-footer>
+</main>

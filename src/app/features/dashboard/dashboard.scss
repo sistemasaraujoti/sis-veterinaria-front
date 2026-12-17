@@ -1,0 +1,151 @@
+.aviso-alcance {
+  color: var(--c-muted, #64748b);
+  font-size: 13px;
+  margin: 0 0 14px;
+}
+
+// Barra del tope del RUS (ámbar desde el 80 %, roja al pasarlo)
+.barra-tope {
+  background: var(--c-surface-3, #e8ecf5);
+  border-radius: 99px;
+  height: 5px;
+  margin-top: 3px;
+  overflow: hidden;
+
+  i {
+    background: var(--c-primary, #365cf5);
+    border-radius: 99px;
+    display: block;
+    height: 100%;
+  }
+
+  &.amb i {
+    background: #f59e0b;
+  }
+
+  &.roj i {
+    background: #ef4444;
+  }
+}
+
+// Leyenda del gráfico de líneas
+.leyenda-lineas {
+  color: var(--c-muted, #64748b);
+  display: flex;
+  font-size: 12px;
+  gap: 16px;
+  margin-top: 6px;
+
+  b {
+    border-radius: 2px;
+    display: inline-block;
+    height: 3px;
+    margin-right: 6px;
+    vertical-align: middle;
+    width: 18px;
+  }
+
+  .actual {
+    background: var(--c-primary, #365cf5);
+  }
+
+  .anterior {
+    background: #94a3b8;
+  }
+}
+
+// Gráficos circulares con su leyenda
+.pie-fila {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.pie-caja {
+  flex: none;
+  height: 210px;
+  position: relative;
+  width: 210px;
+}
+
+.pie-leyenda {
+  flex: 1;
+  font-size: 13px;
+  min-width: 200px;
+
+  > div {
+    align-items: flex-start;
+    border-bottom: 1px solid var(--c-border, #e2e8f0);
+    display: flex;
+    gap: 8px;
+    padding: 6px 0;
+  }
+
+  i {
+    border-radius: 3px;
+    flex: none;
+    height: 12px;
+    margin-top: 3px;
+    width: 12px;
+  }
+
+  .n {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    margin-left: auto;
+    text-align: right;
+    white-space: nowrap;
+
+    small {
+      color: var(--c-muted, #64748b);
+      font-weight: 400;
+    }
+  }
+}
+
+// Línea del tope RUS: letra algo menor para que la tarjeta "Ventas del mes" mida lo mismo que las demás
+.detalle-tope {
+  font-size: 12px;
+  line-height: 16px;
+  margin: 0;
+}
+
+// Pantallas angostas (laptop 1366 px): tarjetas más compactas y cada texto en una sola línea,
+// para que las cuatro midan lo mismo y nada se parta en dos renglones.
+@media (max-width: 1500px) {
+  .icon-card {
+    padding: 22px 14px;
+
+    .icon {
+      margin-right: 12px;
+    }
+
+    .content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    h6 {
+      font-size: 13px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    h3 {
+      font-size: 20px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    p {
+      font-size: 12px;
+      line-height: 16px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+}
