@@ -1,0 +1,487 @@
+<!-- ========== title-wrapper start ========== -->
+<div class="title-wrapper pt-30">
+  <div class="row align-items-center">
+    <div class="col-md-6">
+      <div class="title">
+        <h2></h2>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="breadcrumb-wrapper">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+              <a routerLink="/app/dashboard">Dashboard</a>
+            </li>
+            <li class="breadcrumb-item">Caja</li>
+            <li class="breadcrumb-item active" aria-current="page">Historial de cajas</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ========== title-wrapper end ========== -->
+
+<div class="row">
+  <div class="col-12">
+    <div class="card-style mb-30">
+      <h6 class="mb-15">Historial de cajas</h6>
+      <hr class="mt-0" />
+
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <button
+          type="button"
+          class="main-btn primary-btn-outline square-btn btn-hover d-flex align-items-center justify-content-center p-0"
+          style="width: 38px; height: 38px"
+          title="Actualizar listado"
+          [disabled]="cargando()"
+          (click)="refrescar()"
+        >
+          <span class="mdi mdi-refresh fs-5" [class.girando]="cargando()"></span>
+        </button>
+
+        <!-- rango de fechas de apertura -->
+        <div class="fecha ms-3">
+          <label for="cajaDesde">Desde</label>
+          <app-campo-fecha inputId="cajaDesde" [valor]="desde()" (valorChange)="cambiarDesde($event)" />
+        </div>
+        <div class="fecha">
+          <label for="cajaHasta">Hasta</label>
+          <app-campo-fecha inputId="cajaHasta" [valor]="hasta()" (valorChange)="cambiarHasta($event)" />
+        </div>
+      </div>
+
+      @if (error()) {
+        <div class="alert alert-danger py-2 mt-20 mb-0" role="alert">{{ error() }}</div>
+      }
+
+      <div class="table-wrapper table-responsive mt-20">
+        <table class="excel-table">
+          <thead>
+            <tr>
+              <th><h6>Apertura</h6></th>
+              <th><h6>Cierre</h6></th>
+              <th><h6>Inicial S/</h6></th>
+              <th><h6>Ventas efectivo S/</h6></th>
+              <th><h6>Otros medios S/</h6></th>
+              <th><h6>Ingresos S/</h6></th>
+              <th><h6>Egresos S/</h6></th>
+              <th><h6>Esperado S/</h6></th>
+              <th><h6>Contado S/</h6></th>
+              <th><h6>Diferencia S/</h6></th>
+              <th><h6>Observación</h6></th>
+              <th><h6>Opciones</h6></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of cajas(); track c.idCaja) {
+              <tr>
+                <td>{{ fechaHora(c.fechaApertura) }}</td>
+                <td>
+                  @if (c.estado === 'A') {
+                    <span class="estado abierta">Abierta</span>
+                  } @else {
+                    {{ fechaHora(c.fechaCierre) }}
+                  }
+                </td>
+                <td class="derecha">{{ c.montoInicial | number: '1.2-2' }}</td>
+                <td class="derecha">{{ c.ventasEfectivo | number: '1.2-2' }}</td>
+                <td class="derecha">
+                  <button type="button" class="enlace" title="Ver el detalle por medio de pago" (click)="verMedios(c)">
+                    {{ c.totalVentas - c.ventasEfectivo | number: '1.2-2' }}
+                  </button>
+                </td>
+                <td class="derecha">
+                  @if (c.ingresos > 0) {
+                    <button type="button" class="enlace" title="Ver conceptos y horas" (click)="verMovimientos(c, 'I')">{{ c.ingresos | number: '1.2-2' }}</button>
+                  } @else {
+                    {{ c.ingresos | number: '1.2-2' }}
+                  }
+                </td>
+                <td class="derecha">
+                  @if (c.egresos > 0) {
+                    <button type="button" class="enlace" title="Ver conceptos y horas" (click)="verMovimientos(c, 'E')">{{ c.egresos | number: '1.2-2' }}</button>
+                  } @else {
+                    {{ c.egresos | number: '1.2-2' }}
+                  }
+                </td>
+                <td class="derecha">{{ c.efectivoEsperado | number: '1.2-2' }}</td>
+                <td class="derecha">{{ c.efectivoContado === null ? '—' : (c.efectivoContado | number: '1.2-2') }}</td>
+                <td>
+                  @if (c.diferencia === null) {
+                    —
+                  } @else {
+                    <span class="dif" [class.dif-ok]="c.diferencia === 0" [class.dif-falta]="c.diferencia < 0" [class.dif-sobra]="c.diferencia > 0">
+                      {{ c.diferencia > 0 ? '+ ' : '' }}{{ c.diferencia | number: '1.2-2' }}
+                    </span>
+                  }
+                </td>
+                <td class="izquierda">
+                  {{ c.observacionCierre ?? '' }}
+                  @if (c.devolucionesCantidad > 0) {
+                    <span class="chip-devol" title="Ventas anuladas dentro de la misma caja: se devolvió el dinero">
+                      {{ c.devolucionesCantidad }} {{ c.devolucionesCantidad === 1 ? 'devolución' : 'devoluciones' }}: S/ {{ c.devolucionesMonto | number: '1.2-2' }}
+                    </span>
+                  }
+                  @if (c.anuladasCantidad > 0) {
+                    <span class="chip-anuladas" title="El cierre no se corrige: estas ventas se anularon después de cerrar la caja">
+                      {{ c.anuladasCantidad }} {{ c.anuladasCantidad === 1 ? 'venta anulada' : 'ventas anuladas' }} después del cierre: S/ {{ c.anuladasMonto | number: '1.2-2' }}
+                    </span>
+                  }
+                </td>
+                <td>
+                  <div class="action d-flex justify-content-center">
+                    <button type="button" class="text-primary" title="Ver el detalle de la caja" (click)="verDetalle(c)"><i class="mdi mdi-eye-outline"></i></button>
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="12">{{ cargando() ? 'Cargando cajas...' : 'No hay cajas en el rango de fechas.' }}</td>
+              </tr>
+            }
+          </tbody>
+          @if (cajas().length > 0) {
+            <tfoot>
+              <tr>
+                <td class="izquierda" colspan="3">Total del rango ({{ cajas().length }} {{ cajas().length === 1 ? 'caja' : 'cajas' }})</td>
+                <td class="derecha">{{ totales().efectivo | number: '1.2-2' }}</td>
+                <td class="derecha">{{ totales().otros | number: '1.2-2' }}</td>
+                <td class="derecha">{{ totales().ingresos | number: '1.2-2' }}</td>
+                <td class="derecha">{{ totales().egresos | number: '1.2-2' }}</td>
+                <td class="derecha">{{ totales().esperado | number: '1.2-2' }}</td>
+                <td class="derecha">{{ totales().contado | number: '1.2-2' }}</td>
+                <td>
+                  <span class="dif" [class.dif-ok]="totales().diferencia === 0" [class.dif-falta]="totales().diferencia < 0" [class.dif-sobra]="totales().diferencia > 0">
+                    {{ totales().diferencia > 0 ? '+ ' : '' }}{{ totales().diferencia | number: '1.2-2' }}
+                  </span>
+                </td>
+                <td class="izquierda">Ventas totales (todos los medios): S/ {{ totales().ventas | number: '1.2-2' }}</td>
+                <td></td>
+              </tr>
+            </tfoot>
+          }
+        </table>
+      </div>
+      <p class="nota">
+        Las cajas se buscan por su fecha de apertura. Una venta anulada después del cierre no corrige el cierre: se muestra aquí como observación.
+      </p>
+    </div>
+  </div>
+</div>
+
+@if (cajaDetalle(); as caja) {
+  <!-- ventas de la caja por medio de pago -->
+  <div class="modal fade show d-block" data-bs-theme="light" tabindex="-1" role="dialog" aria-modal="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-body pb-3">
+          <h5 class="mb-1 text-center">Ventas, ingresos y egresos por medio de pago</h5>
+          <p class="small text-center mb-3">Caja del {{ fechaHora(caja.fechaApertura) }}</p>
+
+          @if (errorMedios()) {
+            <div class="text-danger small text-center">{{ errorMedios() }}</div>
+          } @else if (cargandoMedios()) {
+            <p class="text-center mb-0">Cargando...</p>
+          } @else {
+            <table class="excel-table">
+              <thead>
+                <tr>
+                  <th><h6>Medio</h6></th>
+                  <th><h6>Ventas</h6></th>
+                  <th><h6>Total S/</h6></th>
+                  <th><h6>Ingresos S/</h6></th>
+                  <th><h6>Egresos S/</h6></th>
+                  <th><h6>Neto S/</h6></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (m of medios(); track m.codTipoPago) {
+                  <tr>
+                    <td class="izquierda">{{ m.descripcion }}</td>
+                    <td>{{ m.cantidad }}</td>
+                    <td class="derecha">{{ m.total | number: '1.2-2' }}</td>
+                    <td class="derecha">{{ m.ingresos | number: '1.2-2' }}</td>
+                    <td class="derecha">{{ m.egresos | number: '1.2-2' }}</td>
+                    <td class="derecha">{{ neto(m) | number: '1.2-2' }}</td>
+                  </tr>
+                } @empty {
+                  <tr><td colspan="6">Esta caja no tiene ventas ni movimientos.</td></tr>
+                }
+              </tbody>
+              @if (medios().length > 0) {
+                <tfoot>
+                  <tr>
+                    <td class="izquierda">Total</td>
+                    <td>{{ cantidadMedios() }}</td>
+                    <td class="derecha">{{ totalMedios() | number: '1.2-2' }}</td>
+                    <td class="derecha">{{ ingresosMedios() | number: '1.2-2' }}</td>
+                    <td class="derecha">{{ egresosMedios() | number: '1.2-2' }}</td>
+                    <td class="derecha">{{ netoTotal(medios()) | number: '1.2-2' }}</td>
+                  </tr>
+                </tfoot>
+              }
+            </table>
+            <p class="small mt-2 mb-0">Solo el efectivo entra al cuadre del cajón; Yape, Plin, tarjeta y transferencia no.</p>
+          }
+        </div>
+        <div class="modal-footer justify-content-center">
+          <button type="button" class="main-btn light-btn btn-hover" (click)="cerrarMedios()">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop fade show"></div>
+}
+
+@if (cajaMovs(); as sel) {
+  <!-- ingresos o egresos de una caja: concepto y hora -->
+  <div class="modal fade show d-block" data-bs-theme="light" tabindex="-1" role="dialog" aria-modal="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-body pb-3">
+          <h5 class="mb-1 text-center">{{ sel.tipo === 'I' ? 'Ingresos' : 'Egresos' }} de la caja</h5>
+          <p class="small text-center mb-3">Caja del {{ fechaHora(sel.caja.fechaApertura) }}</p>
+
+          @if (errorMovs()) {
+            <div class="text-danger small text-center">{{ errorMovs() }}</div>
+          } @else if (cargandoMovs()) {
+            <p class="text-center mb-0">Cargando...</p>
+          } @else {
+            <table class="excel-table">
+              <thead>
+                <tr>
+                  <th><h6>Hora</h6></th>
+                  <th><h6>Concepto</h6></th>
+                  <th><h6>Medio</h6></th>
+                  <th><h6>Usuario</h6></th>
+                  <th><h6>Monto S/</h6></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (m of movs(); track m.idMovimiento) {
+                  <tr [class.anulado]="m.estado === 'A'">
+                    <td>{{ hora(m.fecha) }}</td>
+                    <td class="izquierda">
+                      {{ m.concepto }}
+                      @if (m.estado === 'A') {
+                        <span class="chip-anul">Anulado: {{ m.motivoAnulacion }}</span>
+                      }
+                    </td>
+                    <td>
+                      {{ m.medioDescripcion }}
+                      @if (m.medioCorregido) {
+                        <span class="chip-anul" title="El medio se cambió después de registrarlo">corregido</span>
+                      }
+                    </td>
+                    <td>{{ m.codUsuario }}</td>
+                    <td class="derecha">{{ m.monto | number: '1.2-2' }}</td>
+                  </tr>
+                } @empty {
+                  <tr><td colspan="5">No hay {{ sel.tipo === 'I' ? 'ingresos' : 'egresos' }} en esta caja.</td></tr>
+                }
+              </tbody>
+              @if (movs().length > 0) {
+                <tfoot>
+                  <tr>
+                    <td class="izquierda" colspan="4">Total vigente en efectivo (el de la tabla)</td>
+                    <td class="derecha">{{ totalMovs() | number: '1.2-2' }}</td>
+                  </tr>
+                  @if (totalMovsDigital() > 0) {
+                    <tr>
+                      <td class="izquierda" colspan="4">Total vigente digital (no afecta el cajón)</td>
+                      <td class="derecha">{{ totalMovsDigital() | number: '1.2-2' }}</td>
+                    </tr>
+                  }
+                </tfoot>
+              }
+            </table>
+          }
+        </div>
+        <div class="modal-footer justify-content-center">
+          <button type="button" class="main-btn light-btn btn-hover" (click)="cerrarMovs()">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop fade show"></div>
+}
+
+@if (cajaVista(); as caja) {
+  <!-- detalle completo de una caja -->
+  <div class="modal fade show d-block" data-bs-theme="light" tabindex="-1" role="dialog" aria-modal="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
+      <div class="modal-content">
+        <div class="modal-body pb-3">
+          <h5 class="mb-1 text-center">Detalle de la caja</h5>
+          <p class="small text-center mb-3">
+            Abrió {{ caja.usuarioApertura }} el {{ fechaHora(caja.fechaApertura) }}
+            @if (caja.estado === 'C') {
+              · cerró {{ caja.usuarioCierre }} el {{ fechaHora(caja.fechaCierre) }}
+            } @else {
+              · <span class="estado abierta">Abierta</span>
+            }
+          </p>
+
+          <h6 class="subtitulo">Cuadre del cajón</h6>
+          <dl class="cuadre">
+            <dt>Sencillo inicial</dt>
+            <dd>S/ {{ caja.montoInicial | number: '1.2-2' }}</dd>
+            <dt>+ Ventas en efectivo</dt>
+            <dd>S/ {{ caja.ventasEfectivo | number: '1.2-2' }}</dd>
+            <dt>+ Ingresos en efectivo</dt>
+            <dd>S/ {{ caja.ingresos | number: '1.2-2' }}</dd>
+            <dt>- Egresos en efectivo</dt>
+            <dd>S/ {{ caja.egresos | number: '1.2-2' }}</dd>
+            <dt class="fuerte">Efectivo esperado</dt>
+            <dd class="fuerte">S/ {{ caja.efectivoEsperado | number: '1.2-2' }}</dd>
+            @if (caja.estado === 'C') {
+              <dt>Efectivo contado</dt>
+              <dd>S/ {{ (caja.efectivoContado ?? 0) | number: '1.2-2' }}</dd>
+              <dt>Diferencia</dt>
+              <dd>
+                <span class="dif" [class.dif-ok]="caja.diferencia === 0" [class.dif-falta]="(caja.diferencia ?? 0) < 0" [class.dif-sobra]="(caja.diferencia ?? 0) > 0">
+                  {{ (caja.diferencia ?? 0) > 0 ? '+ ' : '' }}{{ (caja.diferencia ?? 0) | number: '1.2-2' }}
+                </span>
+              </dd>
+            }
+          </dl>
+          @if (caja.observacionCierre) {
+            <p class="small"><strong>Observación del cierre:</strong> {{ caja.observacionCierre }}</p>
+          }
+
+          @if (errorDetalle()) {
+            <div class="text-danger small text-center">{{ errorDetalle() }}</div>
+          } @else if (cargandoDetalle()) {
+            <p class="text-center mb-0">Cargando...</p>
+          } @else if (detalle(); as d) {
+            <div class="row">
+              <div class="col-lg-6">
+                <h6 class="subtitulo">Ventas, ingresos y egresos por medio de pago</h6>
+                <table class="excel-table">
+                  <thead>
+                    <tr>
+                      <th><h6>Medio</h6></th>
+                      <th><h6>Ventas</h6></th>
+                      <th><h6>Total S/</h6></th>
+                      <th><h6>Ingresos S/</h6></th>
+                      <th><h6>Egresos S/</h6></th>
+                      <th><h6>Neto S/</h6></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (m of d.ventasPorMedio; track m.codTipoPago) {
+                      <tr>
+                        <td class="izquierda">{{ m.descripcion }}</td>
+                        <td>{{ m.cantidad }}</td>
+                        <td class="derecha">{{ m.total | number: '1.2-2' }}</td>
+                        <td class="derecha">{{ m.ingresos | number: '1.2-2' }}</td>
+                        <td class="derecha">{{ m.egresos | number: '1.2-2' }}</td>
+                        <td class="derecha">{{ neto(m) | number: '1.2-2' }}</td>
+                      </tr>
+                    } @empty {
+                      <tr><td colspan="6">Esta caja no tiene ventas ni movimientos.</td></tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+              <div class="col-lg-6">
+                <h6 class="subtitulo">Ingresos y egresos</h6>
+                <table class="excel-table">
+                  <thead>
+                    <tr>
+                      <th><h6>Hora</h6></th>
+                      <th><h6>Concepto</h6></th>
+                      <th><h6>Medio</h6></th>
+                      <th><h6>Usuario</h6></th>
+                      <th><h6>Monto S/</h6></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (m of d.movimientos; track m.idMovimiento) {
+                      <tr [class.anulado]="m.estado === 'A'">
+                        <td>{{ hora(m.fecha) }}</td>
+                        <td class="izquierda">
+                          {{ m.concepto }}
+                          @if (m.estado === 'A') {
+                            <span class="chip-anul">Anulado: {{ m.motivoAnulacion }}</span>
+                          }
+                        </td>
+                        <td>{{ m.medioDescripcion }}</td>
+                        <td>{{ m.codUsuario }}</td>
+                        <td class="derecha">{{ m.tipo === 'I' ? '+' : '-' }} {{ m.monto | number: '1.2-2' }}</td>
+                      </tr>
+                    } @empty {
+                      <tr><td colspan="5">No hay ingresos ni egresos.</td></tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            @if (devolucionesDentro().length) {
+              <h6 class="subtitulo mt-3">Ventas anuladas dentro de la caja (devolución de dinero)</h6>
+              <table class="excel-table">
+                <thead>
+                  <tr>
+                    <th><h6>Anulada</h6></th>
+                    <th><h6>Comprobante</h6></th>
+                    <th><h6>Cliente</h6></th>
+                    <th><h6>Medio</h6></th>
+                    <th><h6>Motivo</h6></th>
+                    <th><h6>Devuelto S/</h6></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (v of devolucionesDentro(); track v.idVenta) {
+                    <tr>
+                      <td>{{ hora(v.fechaAnulacion) }}</td>
+                      <td>{{ v.comprobante }}</td>
+                      <td class="izquierda">{{ v.clienteNombre }}</td>
+                      <td>{{ v.descripcion }}</td>
+                      <td class="izquierda">{{ v.motivoAnulacion }}</td>
+                      <td class="derecha">{{ v.total | number: '1.2-2' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            }
+
+            @if (devolucionesDespues().length) {
+              <h6 class="subtitulo mt-3">Ventas anuladas después del cierre (el cierre no se corrigió)</h6>
+              <table class="excel-table">
+                <thead>
+                  <tr>
+                    <th><h6>Anulada</h6></th>
+                    <th><h6>Comprobante</h6></th>
+                    <th><h6>Cliente</h6></th>
+                    <th><h6>Medio</h6></th>
+                    <th><h6>Motivo</h6></th>
+                    <th><h6>Monto S/</h6></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (v of devolucionesDespues(); track v.idVenta) {
+                    <tr>
+                      <td>{{ fechaHora(v.fechaAnulacion) }}</td>
+                      <td>{{ v.comprobante }}</td>
+                      <td class="izquierda">{{ v.clienteNombre }}</td>
+                      <td>{{ v.descripcion }}</td>
+                      <td class="izquierda">{{ v.motivoAnulacion }}</td>
+                      <td class="derecha">{{ v.total | number: '1.2-2' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            }
+          }
+        </div>
+        <div class="modal-footer justify-content-center">
+          <button type="button" class="main-btn light-btn btn-hover" (click)="cerrarDetalle()">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop fade show"></div>
+}

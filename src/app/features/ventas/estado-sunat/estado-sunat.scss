@@ -1,0 +1,369 @@
+// Ícono de refrescar: gira mientras se carga el listado
+.girando {
+  animation: girar 0.8s linear infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ambiente {
+  background: var(--c-warn-bg, var(--c-warn-bg, #fff4d6));
+  border-radius: 30px;
+  color: var(--c-warn, var(--c-warn, #a16207));
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 12px;
+}
+
+// Contadores clicables por estado
+.kpis {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  margin-bottom: 20px;
+
+  .kpi {
+    align-items: flex-start;
+    background: var(--c-surface, var(--c-surface, #fff));
+    border: 1px solid var(--c-border, var(--c-border, #dfe3ea));
+    border-left: 4px solid #365cf5;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 14px;
+    text-align: left;
+
+    .n {
+      color: var(--c-heading, var(--c-heading, #1a2142));
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .t {
+      color: var(--c-text, var(--c-text, #5d657b));
+      font-size: 12px;
+    }
+
+    &.pend {
+      border-left-color: #f7c800;
+    }
+
+    &.proc {
+      border-left-color: #0d6efd;
+    }
+
+    &.ok {
+      border-left-color: #219653;
+    }
+
+    &.rech {
+      border-left-color: #d50100;
+    }
+
+    &.anul {
+      border-left-color: #8a94a6;
+    }
+
+    &.sel {
+      background: var(--c-tint, var(--c-tint, #eef3ff));
+      border-color: #365cf5;
+    }
+  }
+}
+
+// Fechas "Desde" / "Hasta" (misma altura que los botones: 38px)
+.fecha {
+  align-items: center;
+  display: flex;
+  gap: 6px;
+
+  label {
+    color: var(--c-text, var(--c-text, #5d657b));
+    font-size: 13px;
+    font-weight: 600;
+    margin: 0;
+  }
+}
+
+// Buscador a la derecha de la barra de herramientas
+.buscador {
+  position: relative;
+  width: 260px;
+
+  .mdi-magnify {
+    color: var(--c-muted, var(--c-muted, #8a94a6));
+    font-size: 18px;
+    left: 11px;
+    pointer-events: none;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  input {
+    background: var(--c-surface, var(--c-surface, #fff));
+    border: 1px solid var(--c-border, var(--c-border, #dfe3ea));
+    border-radius: 4px;
+    height: 38px;
+    padding: 0 12px 0 36px;
+    width: 100%;
+
+    &:focus {
+      border-color: #365cf5;
+      outline: none;
+    }
+  }
+}
+
+// Chips de estado
+.chip-ok {
+  background: var(--c-ok-bg, var(--c-ok-bg, #e3f6e8));
+  color: var(--c-ok, var(--c-ok, #15803d));
+}
+
+.chip-pend {
+  background: var(--c-warn-bg, var(--c-warn-bg, #fdf3d6));
+  color: var(--c-warn, var(--c-warn, #a16207));
+}
+
+.chip-proc {
+  background: var(--c-info-bg, var(--c-info-bg, #e0ebff));
+  color: var(--c-info, var(--c-info, #1d4ed8));
+}
+
+.chip-rech {
+  background: var(--c-bad-bg, var(--c-bad-bg, #fde8e8));
+  color: var(--c-bad, var(--c-bad, #b91c1c));
+}
+
+.chip-anul {
+  background: var(--c-surface-3, var(--c-surface-3, #e9ecf1));
+  color: var(--c-text, var(--c-text, #5d657b));
+}
+
+// Plazo para informar la boleta a SUNAT
+.plazo {
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 10px;
+  white-space: nowrap;
+}
+
+.plazo-ok {
+  background: var(--c-surface-3, var(--c-surface-3, #e9ecf1));
+  color: var(--c-text, var(--c-text, #5d657b));
+}
+
+.plazo-aviso {
+  background: var(--c-warn-bg, var(--c-warn-bg, #fdf3d6));
+  color: var(--c-warn, var(--c-warn, #a16207));
+}
+
+.plazo-vencido {
+  background: var(--c-bad-bg, var(--c-bad-bg, #fde8e8));
+  color: var(--c-bad, var(--c-bad, #b91c1c));
+}
+
+// Lista del popup de plazo: con scroll si hay muchas boletas
+.lista-plazo {
+  list-style: none;
+  margin: 0;
+  max-height: 50vh;
+  overflow-y: auto;
+  padding: 0;
+
+  li {
+    align-items: center;
+    border-bottom: 1px solid var(--c-border, var(--c-border, #edf0f5));
+    display: flex;
+    font-size: 14px;
+    gap: 12px;
+    justify-content: space-between;
+    padding: 8px 4px;
+  }
+}
+
+// Tabla: mismo diseño que la tabla de Entradas/Salidas
+.excel-table {
+  border-collapse: collapse;
+  font-size: 13px;
+  width: 100%;
+
+  th,
+  td {
+    border: 1px solid var(--c-border, var(--c-border, #c9d1de));
+    border-left: none;
+    border-right: none;
+    padding: 12px 8px;
+    white-space: nowrap;
+  }
+
+  th {
+    background: #365cf5;
+    text-align: center;
+    vertical-align: middle;
+
+    h6 {
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      margin: 0;
+    }
+  }
+
+  td {
+    background: var(--c-surface, var(--c-surface, #fff));
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  td.izquierda {
+    text-align: left;
+  }
+
+  td.derecha {
+    text-align: right;
+  }
+
+  tbody tr.fila {
+    cursor: pointer;
+  }
+
+  tbody tr:hover td {
+    background: var(--c-tint, var(--c-tint, #eef3ff));
+  }
+
+  tbody tr.elegida td {
+    background: var(--c-tint-2, var(--c-tint-2, #dfe8ff));
+  }
+
+  .status-btn {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 12px;
+  }
+
+  .action {
+    a,
+    button {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      font-size: 18px;
+      line-height: 1;
+      padding: 0 4px;
+
+      &:hover {
+        opacity: 0.7;
+      }
+
+      &:disabled {
+        cursor: default;
+        opacity: 0.4;
+      }
+    }
+  }
+}
+
+.nota {
+  color: var(--c-muted, var(--c-muted, #8a94a6));
+  font-size: 12px;
+  margin-top: 10px;
+}
+
+// Panel de detalle
+.detalle {
+  background: var(--c-surface-2, var(--c-surface-2, #f8fafc));
+  border: 1px solid var(--c-border, var(--c-border, #dfe3ea));
+  border-radius: 8px;
+  padding: 16px;
+
+  dl {
+    display: grid;
+    font-size: 13px;
+    gap: 6px 10px;
+    grid-template-columns: 90px 1fr;
+    margin: 14px 0;
+  }
+
+  dt {
+    color: var(--c-muted, var(--c-muted, #8a94a6));
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .cerrar {
+    background: transparent;
+    border: none;
+    color: var(--c-muted, var(--c-muted, #8a94a6));
+    cursor: pointer;
+    font-size: 18px;
+    line-height: 1;
+  }
+
+  .main-btn {
+    text-align: center;
+  }
+}
+
+// Popups (look de los otros modales)
+.modal-content {
+  border: 0;
+  border-radius: 10px;
+}
+
+.modal-footer {
+  border-color: var(--c-border, var(--c-border, #efefef));
+  gap: 10px;
+  padding: 20px 30px;
+
+  > * {
+    margin: 0;
+  }
+}
+
+.lista-dias {
+  font-size: 13px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+
+  li {
+    background: var(--c-surface-2, var(--c-surface-2, #f8fafc));
+    border-radius: 4px;
+    margin-bottom: 4px;
+    padding: 6px 10px;
+  }
+}
+
+.resumen-anular {
+  background: var(--c-surface-2, var(--c-surface-2, #f8fafc));
+  border: 1px solid var(--c-border, var(--c-border, #dfe3ea));
+  border-radius: 6px;
+  display: grid;
+  font-size: 13px;
+  gap: 4px 10px;
+  grid-template-columns: 90px 1fr;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+
+  dt {
+    color: var(--c-muted, var(--c-muted, #8a94a6));
+    font-weight: 400;
+  }
+
+  dd {
+    margin: 0;
+  }
+}

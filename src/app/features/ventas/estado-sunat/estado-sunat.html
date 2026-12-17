@@ -1,0 +1,415 @@
+<!-- ========== title-wrapper start ========== -->
+<div class="title-wrapper pt-30">
+  <div class="row align-items-center">
+    <div class="col-md-6">
+      <div class="title">
+        <h2></h2>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="breadcrumb-wrapper">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+              <a routerLink="/app/dashboard">Dashboard</a>
+            </li>
+            <li class="breadcrumb-item">Ventas</li>
+            <li class="breadcrumb-item active" aria-current="page">Estado SUNAT</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ========== title-wrapper end ========== -->
+
+<div class="row">
+  <div class="col-12">
+    <div class="card-style mb-30">
+      <div class="d-flex justify-content-between align-items-center mb-15">
+        <h6 class="mb-0">Estado SUNAT de las boletas</h6>
+        <span class="ambiente">Ambiente BETA</span>
+      </div>
+      <hr class="mt-0" />
+
+      <!-- contadores: al hacer clic filtran la tabla -->
+      <div class="kpis">
+        <button type="button" class="kpi" [class.sel]="filtroEstado() === ''" (click)="elegirEstado('')">
+          <span class="n">{{ conteo().total }}</span><span class="t">Todas</span>
+        </button>
+        <button type="button" class="kpi pend" [class.sel]="filtroEstado() === 'P'" (click)="elegirEstado('P')">
+          <span class="n">{{ conteo().P }}</span><span class="t">Pendientes</span>
+        </button>
+        <button type="button" class="kpi proc" [class.sel]="filtroEstado() === 'T'" (click)="elegirEstado('T')">
+          <span class="n">{{ conteo().T }}</span><span class="t">En proceso</span>
+        </button>
+        <button type="button" class="kpi ok" [class.sel]="filtroEstado() === 'E'" (click)="elegirEstado('E')">
+          <span class="n">{{ conteo().E }}</span><span class="t">Aceptadas</span>
+        </button>
+        <button type="button" class="kpi rech" [class.sel]="filtroEstado() === 'R'" (click)="elegirEstado('R')">
+          <span class="n">{{ conteo().R }}</span><span class="t">Rechazadas</span>
+        </button>
+        <button type="button" class="kpi anul" [class.sel]="filtroEstado() === 'A'" (click)="elegirEstado('A')">
+          <span class="n">{{ conteo().A }}</span><span class="t">Anuladas</span>
+        </button>
+      </div>
+
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <button
+          type="button"
+          class="main-btn primary-btn-outline square-btn btn-hover d-flex align-items-center justify-content-center p-0"
+          style="width: 38px; height: 38px"
+          title="Actualizar listado"
+          [disabled]="cargando()"
+          (click)="refrescar()"
+        >
+          <span class="mdi mdi-refresh fs-5" [class.girando]="cargando()"></span>
+        </button>
+        <div class="select-style-1 mb-0" style="width: 90px">
+          <div class="select-position select-sm">
+            <select title="Filas a mostrar" (change)="cambiarFilas($any($event.target).value)">
+              <option value="10">10</option>
+              <option value="20">20</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- rango de fechas de emisión -->
+        <div class="fecha ms-3">
+          <label for="sunatDesde">Desde</label>
+          <app-campo-fecha inputId="sunatDesde" [valor]="desde()" (valorChange)="cambiarDesde($event)" />
+        </div>
+        <div class="fecha">
+          <label for="sunatHasta">Hasta</label>
+          <app-campo-fecha inputId="sunatHasta" [valor]="hasta()" (valorChange)="cambiarHasta($event)" />
+        </div>
+
+        <button type="button" class="main-btn light-btn btn-hover btn-sm" [disabled]="procesando() || cantidadEnProceso() === 0" (click)="consultarEnProceso()">
+          <span class="mdi mdi-cloud-sync-outline me-1"></span>
+          Consultar en proceso ({{ cantidadEnProceso() }})
+        </button>
+        <button type="button" class="main-btn primary-btn btn-hover btn-sm" [disabled]="procesando() || cantidadEnviables() === 0" (click)="pedirEnvioTodas()">
+          <span class="mdi mdi-send me-1"></span>
+          Enviar pendientes ({{ cantidadEnviables() }})
+        </button>
+
+        <div class="buscador ms-auto">
+          <span class="mdi mdi-magnify"></span>
+          <input type="search" placeholder="Buscar por número, cliente o resumen" [value]="filtro()" (input)="filtro.set($any($event.target).value)" />
+        </div>
+      </div>
+
+      @if (error()) {
+        <div class="alert alert-danger py-2 mt-20 mb-0" role="alert">{{ error() }}</div>
+      }
+
+      @if (porVencer().length) {
+        <!-- aviso de plazo: boletas sin informar que vencen pronto o ya vencieron -->
+        <div class="alert py-2 mt-20 mb-0 d-flex align-items-start gap-2" [class.alert-danger]="hayVencidas()" [class.alert-warning]="!hayVencidas()" role="alert">
+          <span class="mdi mdi-clock-alert-outline fs-5"></span>
+          <div class="flex-grow-1">
+            <strong>Plazo SUNAT:</strong>
+            {{ porVencer().length }} {{ porVencer().length === 1 ? 'boleta sin informar vence' : 'boletas sin informar vencen' }} pronto o ya {{ porVencer().length === 1 ? 'venció' : 'vencieron' }}.
+          </div>
+          <button type="button" class="main-btn light-btn btn-hover btn-sm" (click)="avisoAbierto.set(true)">Ver detalle</button>
+        </div>
+      }
+
+      <div class="row mt-20">
+        <div [class]="seleccion() ? 'col-xl-8' : 'col-12'">
+          <div class="table-wrapper table-responsive">
+            <table class="excel-table">
+              <thead>
+                <tr>
+                  <th><h6>Comprobante</h6></th>
+                  <th><h6>Fecha</h6></th>
+                  <th><h6>Cliente</h6></th>
+                  <th><h6>Total S/</h6></th>
+                  <th><h6>Estado SUNAT</h6></th>
+                  <th><h6>Plazo</h6></th>
+                  <th><h6>Resumen</h6></th>
+                  <th><h6>Opciones</h6></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (b of visibles(); track b.idVenta) {
+                  <tr class="fila" [class.elegida]="seleccionId() === b.idVenta" (click)="seleccionar(b)">
+                    <td>
+                      <strong>{{ b.serie }}-{{ b.numero }}</strong>
+                    </td>
+                    <td>{{ fechaCorta(b.fechaEmision) }}</td>
+                    <td class="izquierda">{{ b.clienteNombre }}</td>
+                    <td class="derecha">{{ b.total.toFixed(2) }}</td>
+                    <td>
+                      <span class="status-btn" [class]="'status-btn ' + claseEstado(b)">{{ textoEstado(b) }}</span>
+                    </td>
+                    <td>
+                      @if (plazo(b); as p) {
+                        <span class="plazo" [class]="'plazo plazo-' + p.nivel">{{ p.texto }}</span>
+                      } @else {
+                        —
+                      }
+                    </td>
+                    <td>{{ b.resumen ?? '—' }}</td>
+                    <td>
+                      <div class="action d-flex justify-content-center gap-2" (click)="$event.stopPropagation()">
+                        @if (sePuedeEnviar(b)) {
+                          <button type="button" class="text-primary" title="Enviar a SUNAT" [disabled]="procesando()" (click)="pedirEnvioUna(b)"><i class="mdi mdi-send"></i></button>
+                        }
+                        @if (sePuedeConsultar(b)) {
+                          <button type="button" class="text-primary" title="Consultar ticket" [disabled]="procesando()" (click)="consultarUna(b)"><i class="mdi mdi-cloud-sync-outline"></i></button>
+                        }
+                        @if (sePuedeImprimir(b)) {
+                          <button type="button" class="text-dark" title="Imprimir boleta (QR y hash)" (click)="imprimir(b)"><i class="mdi mdi-printer"></i></button>
+                        }
+                        @if (urlXml(b); as xml) {
+                          <a class="text-success" title="Descargar XML firmado" [href]="xml"><i class="mdi mdi-file-code-outline"></i></a>
+                        }
+                        @if (puedeBajarCdr(b)) {
+                          <a class="text-danger" title="Descargar CDR de SUNAT" [href]="urlCdr(b)"><i class="mdi mdi-file-certificate-outline"></i></a>
+                        }
+                        @if (urlXmlBaja(b); as xmlBaja) {
+                          <a class="text-warning" title="Descargar XML de la baja" [href]="xmlBaja"><i class="mdi mdi-file-cancel-outline"></i></a>
+                        }
+                        @if (urlCdrBaja(b); as cdrBaja) {
+                          <a class="text-warning" title="Descargar CDR de la baja" [href]="cdrBaja"><i class="mdi mdi-shield-off-outline"></i></a>
+                        }
+                        @if (sePuedeAnular(b)) {
+                          <button type="button" class="text-danger" title="Anular venta" [disabled]="procesando()" (click)="pedirAnulacion(b)"><i class="mdi mdi-cancel"></i></button>
+                        }
+                      </div>
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="8">
+                      {{
+                        cargando()
+                          ? 'Cargando boletas...'
+                          : filtro().trim() || filtroEstado()
+                            ? 'No hay boletas que coincidan con el filtro.'
+                            : 'No hay boletas en el rango de fechas.'
+                      }}
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <p class="nota">P pendiente · En proceso: SUNAT recibió el resumen y falta consultarlo · Aceptada · Rechazada (incluye errores de envío). Haz clic en una fila para ver el detalle.</p>
+        </div>
+
+        @if (seleccion(); as b) {
+          <!-- detalle de la boleta elegida -->
+          <div class="col-xl-4">
+            <div class="detalle">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <h6 class="mb-1">{{ b.serie }}-{{ b.numero }}</h6>
+                  <span class="status-btn" [class]="'status-btn ' + claseEstado(b)">{{ textoEstado(b) }}</span>
+                </div>
+                <button type="button" class="cerrar" title="Cerrar" (click)="seleccionar(b)"><i class="mdi mdi-close"></i></button>
+              </div>
+              <dl>
+                <dt>Cliente</dt>
+                <dd>{{ b.clienteNombre }} ({{ documento(b) }})</dd>
+                <dt>Total</dt>
+                <dd>S/ {{ b.total.toFixed(2) }}</dd>
+                @if (plazo(b); as p) {
+                  <dt>Plazo</dt>
+                  <dd><span class="plazo" [class]="'plazo plazo-' + p.nivel">{{ p.texto }}</span></dd>
+                }
+                <dt>Resumen</dt>
+                <dd>{{ b.resumen ?? '—' }}</dd>
+                <dt>Ticket</dt>
+                <dd>{{ b.ticket ?? '—' }}</dd>
+                <dt>Enviado</dt>
+                <dd>{{ fechaHora(b.fechaEnvio) }}</dd>
+                <dt>Código</dt>
+                <dd>{{ b.codigoRespuesta ?? '—' }}</dd>
+                <dt>Respuesta</dt>
+                <dd>{{ b.mensajeRespuesta ?? '—' }}</dd>
+                @if (b.bajaEstado) {
+                  <dt>Baja</dt>
+                  <dd>{{ b.resumenBaja ?? '—' }} · {{ b.bajaEstado === 'T' ? 'en proceso' : b.bajaEstado === 'E' ? 'aceptada' : 'rechazada' }}</dd>
+                  <dt>Ticket baja</dt>
+                  <dd>{{ b.ticketBaja ?? '—' }}</dd>
+                  <dt>Resp. baja</dt>
+                  <dd>{{ b.bajaMensaje ?? '—' }}</dd>
+                }
+              </dl>
+              <div class="d-grid gap-2">
+                @if (sePuedeEnviar(b)) {
+                  <button type="button" class="main-btn primary-btn btn-hover btn-sm" [disabled]="procesando()" (click)="pedirEnvioUna(b)">
+                    {{ b.estado === 'P' ? 'Enviar a SUNAT' : 'Reenviar a SUNAT' }}
+                  </button>
+                }
+                @if (sePuedeConsultar(b)) {
+                  <button type="button" class="main-btn primary-btn btn-hover btn-sm" [disabled]="procesando()" (click)="consultarUna(b)">Consultar ticket ahora</button>
+                }
+                @if (sePuedeImprimir(b)) {
+                  <button type="button" class="main-btn light-btn btn-hover btn-sm" (click)="imprimir(b)">Imprimir boleta</button>
+                }
+                @if (urlXml(b); as xml) {
+                  <a class="main-btn light-btn btn-hover btn-sm" [href]="xml">Descargar XML firmado</a>
+                }
+                @if (puedeBajarCdr(b)) {
+                  <a class="main-btn light-btn btn-hover btn-sm" [href]="urlCdr(b)">Descargar CDR de SUNAT</a>
+                }
+                @if (urlXmlBaja(b); as xmlBaja) {
+                  <a class="main-btn light-btn btn-hover btn-sm" [href]="xmlBaja">Descargar XML de la baja</a>
+                }
+                @if (urlCdrBaja(b); as cdrBaja) {
+                  <a class="main-btn light-btn btn-hover btn-sm" [href]="cdrBaja">Descargar CDR de la baja</a>
+                }
+                @if (sePuedeAnular(b)) {
+                  <button type="button" class="main-btn danger-btn-outline btn-hover btn-sm" [disabled]="procesando()" (click)="pedirAnulacion(b)">{{ requiereBaja(b) ? 'Dar de baja en SUNAT' : 'Anular venta' }}</button>
+                }
+              </div>
+              <p class="nota mb-0">{{ textoAyuda(b) }}</p>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+@if (envioPendiente(); as grupos) {
+  <!-- confirmación para enviar a SUNAT: solo se cierra con Sí o No -->
+  <div class="modal fade show d-block" data-bs-theme="light" tabindex="-1" role="alertdialog" aria-modal="true" aria-labelledby="confirmarEnvioTitulo">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-body text-center pb-3">
+          <h5 id="confirmarEnvioTitulo" class="mb-2">Enviar a SUNAT</h5>
+          <p class="mb-2">
+            ¿Desea enviar <strong>{{ cantidad(grupos) }}</strong> {{ cantidad(grupos) === 1 ? 'boleta' : 'boletas' }} (S/ {{ total(grupos).toFixed(2) }}) al ambiente BETA de SUNAT? Cada boleta se envía en su propio resumen.
+          </p>
+          <ul class="lista-dias">
+            @for (g of grupos; track g.idVentas[0]) {
+              <li>{{ g.numero }} · {{ fechaCorta(g.fecha) }} · S/ {{ g.total.toFixed(2) }}</li>
+            }
+          </ul>
+        </div>
+        <div class="modal-footer justify-content-center">
+          <button type="button" class="main-btn primary-btn btn-hover" [disabled]="procesando()" (click)="confirmarEnvio()">
+            {{ procesando() ? 'Enviando...' : 'Sí' }}
+          </button>
+          <button type="button" class="main-btn light-btn btn-hover" [disabled]="procesando()" (click)="cancelarEnvio()">No</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop fade show"></div>
+}
+
+@if (anulacion(); as a) {
+  <!-- anulación interna: solo se cierra con Sí o No -->
+  <div class="modal fade show d-block" data-bs-theme="light" tabindex="-1" role="alertdialog" aria-modal="true" aria-labelledby="anularTitulo">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-body pb-3">
+          <h5 id="anularTitulo" class="mb-3 text-center">{{ requiereBaja(a) ? 'Dar de baja en SUNAT' : 'Anular venta' }}</h5>
+          <dl class="resumen-anular">
+            <dt>Documento</dt>
+            <dd><strong>{{ a.serie }}-{{ a.numero }}</strong></dd>
+            <dt>Fecha</dt>
+            <dd>{{ fechaCorta(a.fechaEmision) }}</dd>
+            <dt>Cliente</dt>
+            <dd>{{ a.clienteNombre }}</dd>
+            <dt>Total</dt>
+            <dd><strong>S/ {{ a.total.toFixed(2) }}</strong></dd>
+          </dl>
+          <p class="mb-2">{{ textoStock(a) }}</p>
+          <div class="alert alert-warning py-2 small" role="alert">{{ avisoAnulacion(a) }}</div>
+
+          <label class="form-label small" for="motivoAnular">Motivo (obligatorio)</label>
+          <select #m id="motivoAnular" class="form-select mb-2" [disabled]="anulando()" (change)="motivoElegido.set(m.value)">
+            <option value="">Seleccione...</option>
+            @for (motivo of motivos; track motivo) {
+              <option [value]="motivo">{{ motivo }}</option>
+            }
+          </select>
+          @if (motivoElegido() === 'Otro') {
+            <label class="form-label small" for="detalleAnular">Detalle del motivo</label>
+            <textarea #d id="detalleAnular" class="form-control mb-2" rows="2" maxlength="200" placeholder="Explique brevemente..." [disabled]="anulando()" (input)="motivoDetalle.set(d.value)"></textarea>
+          }
+          @if (errorAnulacion()) {
+            <div class="text-danger small">{{ errorAnulacion() }}</div>
+          }
+          <p class="nota mb-0">Esta acción no se puede deshacer.</p>
+        </div>
+        <div class="modal-footer justify-content-center">
+          <button type="button" class="main-btn danger-btn btn-hover" [disabled]="anulando()" (click)="confirmarAnulacion()">
+            {{ anulando() ? 'Enviando...' : requiereBaja(a) ? 'Sí, dar de baja' : 'Sí, anular' }}
+          </button>
+          <button type="button" class="main-btn light-btn btn-hover" [disabled]="anulando()" (click)="cancelarAnulacion()">No</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop fade show"></div>
+}
+
+@if (avisoAbierto() && porVencer().length) {
+  <!-- detalle del aviso de plazo: boletas sin informar que vencen pronto o ya vencieron -->
+  <div class="modal fade show d-block" data-bs-theme="light" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="plazoTitulo">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-body pb-3">
+          <h5 id="plazoTitulo" class="mb-2 text-center">Plazo SUNAT</h5>
+          <p class="small text-center mb-3">Las boletas se informan hasta el 7.º día desde su emisión.</p>
+          <ul class="lista-plazo">
+            @for (b of porVencer(); track b.idVenta) {
+              <li>
+                <span><strong>{{ b.serie }}-{{ b.numero }}</strong> · {{ fechaCorta(b.fechaEmision) }} · S/ {{ b.total.toFixed(2) }}</span>
+                @if (plazo(b); as p) {
+                  <span [class]="'plazo plazo-' + p.nivel">{{ p.texto }}</span>
+                }
+              </li>
+            }
+          </ul>
+        </div>
+        <div class="modal-footer justify-content-center">
+          <button type="button" class="main-btn primary-btn btn-hover" (click)="verPorVencer()">Ver en el listado</button>
+          <button type="button" class="main-btn light-btn btn-hover" (click)="avisoAbierto.set(false)">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop fade show"></div>
+}
+
+@if (resultado(); as r) {
+  <!-- resultado de enviar / consultar: se cierra con Aceptar -->
+  <div class="modal fade show d-block" data-bs-theme="light" tabindex="-1" role="alertdialog" aria-modal="true" aria-labelledby="resultadoSunatTitulo">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-body pb-3">
+          <h5 id="resultadoSunatTitulo" class="mb-3 text-center">{{ r.titulo }}</h5>
+          @for (l of r.lineas; track $index) {
+            <div class="alert py-2 mb-2" [class.alert-success]="l.ok" [class.alert-danger]="!l.ok" role="alert">{{ l.texto }}</div>
+          }
+        </div>
+        <div class="modal-footer justify-content-center">
+          <button type="button" class="main-btn primary-btn btn-hover" (click)="aceptarResultado()">Aceptar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop fade show"></div>
+}
+
+@if (procesando() && !envioPendiente()) {
+  <!-- consultando: bloquea la pantalla hasta que SUNAT responda -->
+  <div class="modal-backdrop fade show"></div>
+  <div class="position-fixed top-50 start-50 translate-middle text-center text-white" style="z-index: 1060" role="status" aria-live="polite">
+    <div class="spinner-border mb-3" aria-hidden="true"></div>
+    <div class="fw-semibold">Consultando a SUNAT...</div>
+    <div class="small">Si el servicio beta está lento puede tardar hasta 1 minuto por boleta.</div>
+  </div>
+}
+
+<app-impresion-boleta [(abierto)]="impresionAbierta" [idVenta]="impresionVenta()?.idVenta ?? null" [estadoSunat]="impresionVenta()?.estado ?? ''" />

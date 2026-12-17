@@ -1,0 +1,366 @@
+<!-- ========== title-wrapper start ========== -->
+<div class="title-wrapper pt-30">
+  <div class="row align-items-center">
+    <div class="col-md-6">
+      <div class="title">
+        <h2></h2>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="breadcrumb-wrapper">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+              <a routerLink="/app/dashboard">Dashboard</a>
+            </li>
+            <li class="breadcrumb-item">Ventas</li>
+            <li class="breadcrumb-item active" aria-current="page">Cambios de prenda</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ========== title-wrapper end ========== -->
+
+<div class="row">
+  <div class="col-12">
+    <div class="card-style mb-30">
+      <h6 class="mb-15">Cambiar una prenda</h6>
+      <hr class="mt-0" />
+
+      <p class="nota nota-roja mt-0">
+        El cliente cambia una prenda de su compra por otra de igual o mayor precio, dentro de los 7 días. Si la nueva cuesta más, paga la diferencia
+        (entra a la caja abierta). No se devuelve dinero ni cambia el comprobante.
+      </p>
+
+      <!-- buscar el comprobante -->
+      <div class="d-flex align-items-end gap-2 flex-wrap">
+        <div class="campo">
+          <label for="cambioSerie">Serie</label>
+          <input id="cambioSerie" type="text" class="form-control" maxlength="4" placeholder="B001" autocomplete="off" [value]="serie()" (input)="serie.set($any($event.target).value)" (keydown.enter)="buscar()" />
+        </div>
+        <div class="campo">
+          <label for="cambioNumero">Número</label>
+          <input id="cambioNumero" type="text" inputmode="numeric" class="form-control" placeholder="12" autocomplete="off" [value]="numero()" (input)="numero.set($any($event.target).value)" (keydown.enter)="buscar()" />
+        </div>
+        <button type="button" class="main-btn primary-btn btn-hover btn-sm" [disabled]="buscando()" (click)="buscar()">
+          <span class="mdi mdi-magnify me-1"></span>{{ buscando() ? 'Buscando...' : 'Buscar comprobante' }}
+        </button>
+        @if (venta() || noEncontrada()) {
+          <button type="button" class="main-btn light-btn btn-hover btn-sm" (click)="limpiarBusqueda()">Limpiar</button>
+        }
+      </div>
+
+      @if (errorBusqueda()) {
+        <div class="alert alert-danger py-2 mt-20 mb-0" role="alert">{{ errorBusqueda() }}</div>
+      }
+      @if (noEncontrada()) {
+        <div class="alert alert-warning py-2 mt-20 mb-0" role="status">No existe un comprobante con esa serie y número.</div>
+      }
+
+      @if (mensajeOk()) {
+        <div class="alert alert-success py-2 mt-20 mb-0 d-flex justify-content-between align-items-center" role="status">
+          <span>{{ mensajeOk() }}</span>
+          <button type="button" class="cerrar-aviso" title="Cerrar" (click)="mensajeOk.set('')"><i class="mdi mdi-close"></i></button>
+        </div>
+      }
+
+      @if (venta(); as v) {
+        <div id="cambioVenta" class="venta mt-20">
+          <div class="d-flex flex-wrap align-items-center gap-3 mb-2">
+            <strong class="fs-6">{{ v.serie }}-{{ v.numero }}</strong>
+            <span>{{ v.clienteNombre }}</span>
+            <span>Vendida el {{ fechaHora(v.fechaRegistro) }}</span>
+            <span>Total S/ {{ v.total | number: '1.2-2' }}</span>
+            @if (v.admiteCambio) {
+              <span class="plazo" [class.plazo-aviso]="v.diasRestantes <= 1">
+                {{ v.diasRestantes === 0 ? 'Último día para cambiar' : 'Quedan ' + v.diasRestantes + ' días para cambiar' }}
+              </span>
+            }
+          </div>
+
+          @if (!v.admiteCambio) {
+            <div class="alert alert-warning py-2" role="status">{{ v.motivoNoAdmite }}</div>
+          }
+
+          <div class="table-wrapper table-responsive">
+            <table class="excel-table">
+              <thead>
+                <tr>
+                  <th><h6>Prenda vendida</h6></th>
+                  <th><h6>Cant.</h6></th>
+                  <th><h6>Ya cambiadas</h6></th>
+                  <th><h6>Precio S/</h6></th>
+                  <th><h6>Opciones</h6></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (l of v.lineas; track l.item) {
+                  <tr>
+                    <td class="izquierda">{{ prenda((l.categoria ? l.categoria + ' ' : '') + l.descripcion, l.material, l.talla) }}</td>
+                    <td>{{ l.cantidad }}</td>
+                    <td>{{ l.cantidadCambiada }}</td>
+                    <td class="derecha">{{ l.precioUnitario | number: '1.2-2' }}</td>
+                    <td>
+                      @if (v.admiteCambio && disponible(l) > 0) {
+                        <button type="button" class="main-btn primary-btn btn-hover btn-sm" (click)="abrirCambio(l)">
+                          <span class="mdi mdi-swap-horizontal me-1"></span>Cambiar
+                        </button>
+                      } @else if (disponible(l) <= 0) {
+                        <span class="nota m-0">Ya se cambió todo</span>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- comprobantes emitidos (por defecto, los de hoy) -->
+    <div class="card-style mb-30">
+      <h6 class="mb-15">Comprobantes emitidos</h6>
+      <hr class="mt-0" />
+
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <button
+          type="button"
+          class="main-btn primary-btn-outline square-btn btn-hover d-flex align-items-center justify-content-center p-0"
+          style="width: 38px; height: 38px"
+          title="Actualizar comprobantes"
+          [disabled]="cargandoComp()"
+          (click)="refrescarComprobantes()"
+        >
+          <span class="mdi mdi-refresh fs-5" [class.girando]="cargandoComp()"></span>
+        </button>
+        <div class="fecha ms-3">
+          <label for="compDesde">Desde</label>
+          <app-campo-fecha inputId="compDesde" [valor]="compDesde()" (valorChange)="cambiarCompDesde($event)" />
+        </div>
+        <div class="fecha">
+          <label for="compHasta">Hasta</label>
+          <app-campo-fecha inputId="compHasta" [valor]="compHasta()" (valorChange)="cambiarCompHasta($event)" />
+        </div>
+        <span class="nota m-0 ms-2">Máximo 31 días por consulta.</span>
+      </div>
+
+      @if (errorComp()) {
+        <div class="alert alert-danger py-2 mt-20 mb-0" role="alert">{{ errorComp() }}</div>
+      }
+
+      <div class="table-wrapper table-responsive mt-20">
+        <table class="excel-table">
+          <thead>
+            <tr>
+              <th><h6>Fecha</h6></th>
+              <th><h6>Comprobante</h6></th>
+              <th><h6>Cliente</h6></th>
+              <th><h6>Total S/</h6></th>
+              <th><h6>Estado</h6></th>
+              <th><h6>Opciones</h6></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of comprobantes(); track c.idVenta) {
+              <tr [class.fila-gris]="!c.admiteCambio">
+                <td>{{ fechaHora(c.fechaRegistro) }}</td>
+                <td>{{ c.serie }}-{{ c.numero }}</td>
+                <td class="izquierda">{{ c.clienteNombre }}</td>
+                <td class="derecha">{{ c.total | number: '1.2-2' }}</td>
+                <td>
+                  @if (!c.admiteCambio) {
+                    {{ c.motivoNoAdmite }}
+                  } @else {
+                    {{ c.diasRestantes === 0 ? 'Último día para cambiar' : 'Quedan ' + c.diasRestantes + ' días' }}
+                  }
+                  @if (c.cambios > 0) {
+                    <span class="etiqueta-cambios">{{ c.cambios }} {{ c.cambios === 1 ? 'cambio' : 'cambios' }}</span>
+                  }
+                </td>
+                <td>
+                  @if (c.admiteCambio) {
+                    <button type="button" class="main-btn primary-btn btn-hover btn-sm" [disabled]="buscando()" (click)="elegirComprobante(c)">
+                      <span class="mdi mdi-swap-horizontal me-1"></span>Cambiar
+                    </button>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6">{{ cargandoComp() ? 'Cargando...' : 'No hay comprobantes en el rango de fechas.' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- listado de cambios hechos -->
+    <div class="card-style mb-30">
+      <h6 class="mb-15">Cambios realizados</h6>
+      <hr class="mt-0" />
+
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <button
+          type="button"
+          class="main-btn primary-btn-outline square-btn btn-hover d-flex align-items-center justify-content-center p-0"
+          style="width: 38px; height: 38px"
+          title="Actualizar listado"
+          [disabled]="cargando()"
+          (click)="refrescar()"
+        >
+          <span class="mdi mdi-refresh fs-5" [class.girando]="cargando()"></span>
+        </button>
+        <div class="fecha ms-3">
+          <label for="cambiosDesde">Desde</label>
+          <app-campo-fecha inputId="cambiosDesde" [valor]="desde()" (valorChange)="cambiarDesde($event)" />
+        </div>
+        <div class="fecha">
+          <label for="cambiosHasta">Hasta</label>
+          <app-campo-fecha inputId="cambiosHasta" [valor]="hasta()" (valorChange)="cambiarHasta($event)" />
+        </div>
+      </div>
+
+      @if (error()) {
+        <div class="alert alert-danger py-2 mt-20 mb-0" role="alert">{{ error() }}</div>
+      }
+
+      <div class="table-wrapper table-responsive mt-20">
+        <table class="excel-table">
+          <thead>
+            <tr>
+              <th><h6>Fecha</h6></th>
+              <th><h6>Comprobante</h6></th>
+              <th><h6>Cliente</h6></th>
+              <th><h6>Devolvió</h6></th>
+              <th><h6>Se llevó</h6></th>
+              <th><h6>Cant.</h6></th>
+              <th><h6>Diferencia S/</h6></th>
+              <th><h6>Medio</h6></th>
+              <th><h6>Motivo</h6></th>
+              <th><h6>Usuario</h6></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of cambios(); track c.idCambio) {
+              <tr>
+                <td>{{ fechaHora(c.fecha) }}</td>
+                <td>{{ c.comprobante }}</td>
+                <td class="izquierda">{{ c.clienteNombre }}</td>
+                <td class="izquierda">{{ prenda((c.devCategoria ? c.devCategoria + ' ' : '') + c.devDescripcion, c.devMaterial, c.devTalla) }} <small>(S/ {{ c.devPrecio | number: '1.2-2' }})</small></td>
+                <td class="izquierda">{{ prenda((c.entCategoria ? c.entCategoria + ' ' : '') + c.entDescripcion, c.entMaterial, c.entTalla) }} <small>(S/ {{ c.entPrecio | number: '1.2-2' }})</small></td>
+                <td>{{ c.cantidad }}</td>
+                <td class="derecha">{{ c.diferencia | number: '1.2-2' }}</td>
+                <td>{{ c.medioPago ?? '—' }}</td>
+                <td class="izquierda">{{ c.motivo }}</td>
+                <td>{{ c.codUsuario }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="10">{{ cargando() ? 'Cargando cambios...' : 'No hay cambios en el rango de fechas.' }}</td>
+              </tr>
+            }
+          </tbody>
+          @if (cambios().length > 0) {
+            <tfoot>
+              <tr>
+                <td class="izquierda" colspan="6">Total de diferencias cobradas ({{ cambios().length }} {{ cambios().length === 1 ? 'cambio' : 'cambios' }})</td>
+                <td class="derecha">{{ totalDiferencias() | number: '1.2-2' }}</td>
+                <td colspan="3"></td>
+              </tr>
+            </tfoot>
+          }
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+@if (lineaCambio(); as l) {
+  <!-- popup del cambio -->
+  <div class="modal fade show d-block" data-bs-theme="light" tabindex="-1" role="dialog" aria-modal="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-body pb-3">
+          <h5 class="mb-1 text-center">Cambiar prenda</h5>
+          <p class="small text-center mb-3">
+            Devuelve: <strong>{{ prenda((l.categoria ? l.categoria + ' ' : '') + l.descripcion, l.material, l.talla) }}</strong> · S/ {{ l.precioUnitario | number: '1.2-2' }} c/u
+          </p>
+
+          <label class="form-label small" for="cambioCantidad">Cantidad (máximo {{ maxCantidad() }})</label>
+          <input id="cambioCantidad" type="text" inputmode="numeric" class="form-control mb-3" autocomplete="off" [value]="cantidad()" [disabled]="procesando()" (input)="cantidad.set($any($event.target).value)" />
+
+          <!-- prenda nueva -->
+          <label class="form-label small" for="cambioBuscar">Prenda nueva</label>
+          @if (nueva(); as n) {
+            <div class="prenda-elegida mb-3">
+              <div>
+                <strong>{{ prenda((n.categoria ? n.categoria + ' ' : '') + n.descripcion, n.material, n.talla) }}</strong>
+                <small>stock {{ n.stock }}</small>
+              </div>
+              <button type="button" class="main-btn light-btn btn-hover btn-sm" [disabled]="procesando()" (click)="quitarPrenda()">Cambiar prenda</button>
+            </div>
+
+            <label class="form-label small" for="cambioPrecio">Precio de la prenda nueva (S/)</label>
+            <input id="cambioPrecio" type="text" inputmode="decimal" class="form-control mb-2" autocomplete="off" [value]="precio()" [disabled]="procesando()" (input)="precio.set($any($event.target).value)" />
+
+            @if (diferencia(); as d) {
+              @if (d > 0) {
+                <div class="alert alert-info py-2 small" role="status">El cliente paga <strong>S/ {{ d | number: '1.2-2' }}</strong> de diferencia.</div>
+                <label class="form-label small" for="cambioPago">Medio de pago de la diferencia</label>
+                <select id="cambioPago" class="form-select mb-3" [disabled]="procesando()" (change)="tipoPago.set($any($event.target).value)">
+                  @for (t of tiposPago(); track t.codigo) {
+                    <option [value]="t.codigo" [selected]="t.codigo === tipoPago()">{{ t.descripcion }}</option>
+                  }
+                </select>
+              } @else if (d === 0) {
+                <div class="alert alert-success py-2 small" role="status">Mismo precio: no hay diferencia que cobrar.</div>
+              }
+            }
+          } @else {
+            <div class="buscador-prenda mb-3">
+              <input id="cambioBuscar" type="search" class="form-control" placeholder="Código, descripción, material o categoría" autocomplete="off" [value]="busqueda()" [disabled]="procesando()" (input)="escribirBusqueda($any($event.target).value)" />
+              @if (consultandoProducto()) {
+                <small class="nota m-0">Buscando...</small>
+              }
+              @if (errorProducto()) {
+                <small class="text-danger">{{ errorProducto() }}</small>
+              }
+              @if (resultados().length) {
+                <ul class="resultados">
+                  @for (p of resultados(); track p.idProducto + p.idMaterial) {
+                    <li>
+                      <button type="button" (click)="elegirProducto(p)">
+                        <strong>{{ p.categoria ? p.categoria + ' ' : '' }}{{ p.descripcion }}</strong>
+                        <small>{{ p.material }} · S/ {{ p.precioVenta | number: '1.2-2' }}</small>
+                      </button>
+                    </li>
+                  }
+                </ul>
+              }
+            </div>
+          }
+
+          <label class="form-label small" for="cambioMotivo">Motivo del cambio</label>
+          <input id="cambioMotivo" type="text" class="form-control mb-2" [attr.maxlength]="maxMotivo" placeholder="Ej.: talla equivocada, prefirió otro modelo" autocomplete="off" [value]="motivo()" [disabled]="procesando()" (input)="motivo.set($any($event.target).value)" />
+
+          @if (errorVentana()) {
+            <div class="text-danger small">{{ errorVentana() }}</div>
+          } @else if (problema()) {
+            <div class="aviso-problema">{{ problema() }}</div>
+          }
+        </div>
+        <div class="modal-footer justify-content-center">
+          <button type="button" class="main-btn primary-btn btn-hover" [disabled]="procesando() || !!problema()" (click)="confirmarCambio()">{{ procesando() ? 'Guardando...' : 'Confirmar cambio' }}</button>
+          <button type="button" class="main-btn light-btn btn-hover" [disabled]="procesando()" (click)="cerrarCambio()">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop fade show"></div>
+}
+
+<app-venta-talla [(abierto)]="tallaAbierta" [producto]="productoElegido()" (agregar)="elegirPrenda($event)" />

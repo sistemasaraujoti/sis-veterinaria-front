@@ -1,0 +1,222 @@
+// Ícono de refrescar: gira mientras se carga el listado
+.girando {
+  animation: girar 0.8s linear infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// Fechas "Desde" / "Hasta" (misma altura que los botones: 38px)
+.fecha {
+  align-items: center;
+  display: flex;
+  gap: 6px;
+
+  label {
+    color: var(--c-text, var(--c-text, #5d657b));
+    font-size: 13px;
+    font-weight: 600;
+    margin: 0;
+  }
+}
+
+.estado {
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 12px;
+
+  &.abierta {
+    background: var(--c-ok-bg, var(--c-ok-bg, #e3f6e8));
+    color: var(--c-ok, var(--c-ok, #15803d));
+  }
+}
+
+// Tabla: mismo diseño que Estado SUNAT y Entradas/Salidas
+.excel-table {
+  border-collapse: collapse;
+  font-size: 13px;
+  width: 100%;
+
+  th,
+  td {
+    border: 1px solid var(--c-border, var(--c-border, #c9d1de));
+    border-left: none;
+    border-right: none;
+    padding: 12px 8px;
+    white-space: nowrap;
+  }
+
+  th {
+    background: #365cf5;
+    text-align: center;
+    vertical-align: middle;
+
+    h6 {
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      margin: 0;
+    }
+  }
+
+  td {
+    background: var(--c-surface, var(--c-surface, #fff));
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  td.izquierda {
+    text-align: left;
+  }
+
+  td.derecha {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  tbody tr:hover td {
+    background: var(--c-tint, var(--c-tint, #eef3ff));
+  }
+}
+
+// Diferencia del cierre
+.dif {
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 10px;
+}
+
+.dif-ok {
+  background: var(--c-ok-bg, var(--c-ok-bg, #e3f6e8));
+  color: var(--c-ok, var(--c-ok, #15803d));
+}
+
+.dif-falta {
+  background: var(--c-bad-bg, var(--c-bad-bg, #fde8e8));
+  color: var(--c-bad, var(--c-bad, #b91c1c));
+}
+
+.dif-sobra {
+  background: var(--c-warn-bg, var(--c-warn-bg, #fdf3d6));
+  color: var(--c-warn, var(--c-warn, #a16207));
+}
+
+// Ventas anuladas después del cierre
+.chip-anuladas {
+  background: var(--c-warn-bg, var(--c-warn-bg, #fdf3d6));
+  border-radius: 30px;
+  color: var(--c-warn, var(--c-warn, #a16207));
+  font-size: 11px;
+  font-weight: 600;
+  margin-left: 6px;
+  padding: 2px 8px;
+}
+
+.nota {
+  color: var(--c-muted, var(--c-muted, #8a94a6));
+  font-size: 12px;
+  margin-top: 10px;
+}
+
+.excel-table tfoot td {
+  background: var(--c-tint, var(--c-tint, #eef2fb));
+  font-weight: 700;
+}
+
+// Monto de "Otros medios": abre el detalle
+.enlace {
+  background: none;
+  border: 0;
+  color: var(--c-primary, var(--c-primary, #365cf5));
+  font-variant-numeric: tabular-nums;
+  padding: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.modal-content {
+  border: 0;
+  border-radius: 10px;
+}
+
+.modal-footer {
+  border-color: var(--c-border, var(--c-border, #efefef));
+  padding: 20px 30px;
+}
+
+// Devoluciones (ventas anuladas dentro de la misma caja)
+.chip-devol {
+  background: var(--c-warn-bg, var(--c-warn-bg, #fff1d6));
+  border-radius: 30px;
+  color: var(--c-warn, var(--c-warn, #b45309));
+  font-size: 11px;
+  font-weight: 600;
+  margin-left: 6px;
+  padding: 2px 8px;
+}
+
+// Movimiento anulado: tachado y en gris
+.excel-table tr.anulado td {
+  color: var(--c-muted, var(--c-muted, #8a94a6));
+
+  &.derecha {
+    text-decoration: line-through;
+  }
+}
+
+.chip-anul {
+  background: var(--c-surface-3, var(--c-surface-3, #e9ecf1));
+  border-radius: 30px;
+  color: var(--c-text, var(--c-text, #5d657b));
+  font-size: 11px;
+  font-weight: 600;
+  margin-left: 6px;
+  padding: 2px 8px;
+}
+
+.subtitulo {
+  margin-bottom: 8px;
+}
+
+// Cuadre del cajón dentro del detalle
+.cuadre {
+  display: grid;
+  gap: 4px 16px;
+  grid-template-columns: max-content max-content;
+  justify-content: center;
+  margin-bottom: 16px;
+
+  dt,
+  dd {
+    margin: 0;
+  }
+
+  dd {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .fuerte {
+    border-top: 1px solid var(--c-border, var(--c-border, #c9d1de));
+    font-weight: 700;
+    padding-top: 4px;
+  }
+}
+
+.action button {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+  padding: 0 4px;
+
+  &:hover {
+    opacity: 0.7;
+  }
+}

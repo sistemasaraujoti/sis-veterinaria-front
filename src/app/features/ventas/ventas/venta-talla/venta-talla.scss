@@ -1,0 +1,126 @@
+// Mismo look de modal que los otros popups (los estilos de Angular están encapsulados)
+.modal-content {
+  border: 0;
+  border-radius: 10px;
+}
+
+.modal-header,
+.modal-footer {
+  border-color: var(--c-border, var(--c-border, #efefef));
+  padding: 20px 30px;
+}
+
+.modal-body {
+  padding: 22px 30px 10px;
+}
+
+.modal-footer {
+  gap: 10px;
+
+  > * {
+    margin: 0;
+  }
+}
+
+// El tema oscuro de Bootstrap vuelve blanca la X; el modal es claro, así que se anula
+.modal-header .btn-close {
+  filter: none;
+}
+
+.ficha {
+  align-items: center;
+  display: flex;
+  gap: 14px;
+  margin-bottom: 18px;
+
+  strong {
+    color: var(--c-heading, var(--c-heading, #1a2142));
+    display: block;
+  }
+
+  small {
+    color: var(--c-muted, var(--c-muted, #8a94a6));
+  }
+
+  .codigo {
+    background: var(--c-tint, var(--c-tint, #eef3ff));
+    border-radius: 8px;
+    color: var(--c-primary, var(--c-primary, #365cf5));
+    font-size: 13px;
+    font-weight: 700;
+    padding: 8px 12px;
+  }
+}
+
+.lista-tallas {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 320px;
+  overflow-y: auto;
+  padding-bottom: 10px;
+}
+
+.talla {
+  align-items: center;
+  background: var(--c-surface, var(--c-surface, #fff));
+  border: 1px solid var(--c-border, var(--c-border, #dfe3ea));
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  gap: 12px;
+  padding: 10px 14px;
+  text-align: left;
+  transition: border-color 0.15s, background 0.15s;
+
+  &:hover:not(:disabled) {
+    background: var(--c-tint, var(--c-tint, #eef3ff));
+    border-color: #365cf5;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  .talla-nombre {
+    color: var(--c-heading, var(--c-heading, #1a2142));
+    font-weight: 700;
+    min-width: 70px;
+  }
+
+  .talla-stock {
+    color: #219653;
+    font-size: 13px;
+
+    &.sin-stock {
+      color: var(--c-bad, #d50100);
+    }
+  }
+
+  .talla-carrito {
+    background: var(--c-warn-bg, var(--c-warn-bg, #fff4e5));
+    border-radius: 10px;
+    color: var(--c-warn, var(--c-warn, #c2680a));
+    font-size: 12px;
+    padding: 2px 8px;
+  }
+
+  .talla-precio {
+    color: var(--c-heading, var(--c-heading, #1a2142));
+    font-weight: 600;
+    margin-left: auto;
+  }
+
+  .talla-mas {
+    color: var(--c-primary, var(--c-primary, #365cf5));
+    font-size: 22px;
+    line-height: 1;
+  }
+}
+
+.vacio {
+  color: var(--c-muted, var(--c-muted, #8a94a6));
+  margin: 10px 0;
+  text-align: center;
+}

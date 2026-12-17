@@ -1,0 +1,51 @@
+@if (abierto()) {
+  <!-- ========== popup "Elegir talla" start ========== -->
+  <div class="modal fade show d-block" data-bs-theme="light" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="ventaTallaTitulo">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="ventaTallaTitulo"><span class="mdi mdi-tag-multiple-outline me-1"></span>Elegir talla</h5>
+          <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrar()"></button>
+        </div>
+
+        <div class="modal-body">
+          <div class="ficha">
+            <span class="codigo">{{ producto()?.idProducto }}</span>
+            <div>
+              <strong>{{ producto()?.categoria ? producto()?.categoria + ' ' : '' }}{{ producto()?.descripcion }}</strong>
+              <small>{{ producto()?.material }}</small>
+            </div>
+          </div>
+
+          @if (error()) {
+            <div class="alert alert-danger py-2" role="alert">{{ error() }}</div>
+          }
+
+          <div class="lista-tallas">
+            @for (t of tallas(); track t.idTalla) {
+              <button type="button" class="talla" [disabled]="disponibles(t) <= 0" (click)="elegir(t)">
+                <span class="talla-nombre">{{ t.talla }}</span>
+                <span class="talla-stock" [class.sin-stock]="disponibles(t) <= 0">
+                  {{ t.stock <= 0 ? 'Sin stock' : 'Stock: ' + t.stock }}
+                </span>
+                @if (enCarritoDe(t) > 0) {
+                  <span class="talla-carrito">{{ enCarritoDe(t) }} en el carrito</span>
+                }
+                <span class="talla-precio">S/ {{ t.precioVenta | number: '1.2-2' }}</span>
+                <span class="mdi mdi-plus-circle talla-mas"></span>
+              </button>
+            } @empty {
+              <p class="vacio">{{ cargando() ? 'Cargando tallas...' : 'Este producto no tiene tallas registradas.' }}</p>
+            }
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="main-btn primary-btn btn-hover" (click)="cerrar()">Listo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop fade show"></div>
+  <!-- ========== popup "Elegir talla" end ========== -->
+}
