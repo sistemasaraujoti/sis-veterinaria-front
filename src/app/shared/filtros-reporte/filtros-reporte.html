@@ -1,0 +1,55 @@
+<div class="filtros">
+  @if (conFechas()) {
+    <div class="grupo">
+      <label for="rep-desde">Desde</label>
+      <app-campo-fecha inputId="rep-desde" [(valor)]="desde" />
+    </div>
+    <div class="grupo">
+      <label for="rep-hasta">Hasta</label>
+      <app-campo-fecha inputId="rep-hasta" [(valor)]="hasta" />
+    </div>
+    <div class="atajos" role="group" aria-label="Rangos rápidos">
+      <button type="button" (click)="atajo('hoy')">Hoy</button>
+      <button type="button" (click)="atajo('semana')">Esta semana</button>
+      <button type="button" (click)="atajo('mes')">Este mes</button>
+      <button type="button" (click)="atajo('mesAnterior')">Mes anterior</button>
+    </div>
+  }
+
+  <!-- filtros propios de cada reporte -->
+  <ng-content />
+
+  <div class="acciones">
+    <button
+      type="button"
+      class="main-btn primary-btn btn-hover btn-sm"
+      [disabled]="cargando() || !!error()"
+      (click)="pulsarConsultar()"
+    >
+      <span class="mdi" [class.mdi-magnify]="!cargando()" [class.mdi-loading]="cargando()" [class.girando]="cargando()"></span>
+      Consultar
+    </button>
+    <button
+      type="button"
+      class="main-btn success-btn-outline btn-hover btn-sm"
+      [disabled]="cargando() || !hayDatos() || !!error()"
+      (click)="pulsarExportar('xlsx')"
+    >
+      <span class="mdi mdi-microsoft-excel"></span> Excel
+    </button>
+    @if (conPdf()) {
+      <button
+        type="button"
+        class="main-btn danger-btn-outline btn-hover btn-sm"
+        [disabled]="cargando() || !hayDatos() || !!error()"
+        (click)="pulsarExportar('pdf')"
+      >
+        <span class="mdi mdi-file-pdf-box"></span> PDF
+      </button>
+    }
+  </div>
+</div>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}

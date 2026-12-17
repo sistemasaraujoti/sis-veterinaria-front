@@ -1,0 +1,62 @@
+<aside class="sidebar-nav-wrapper" [class.active]="sidebarState.active()">
+  <div class="navbar-logo">
+    <a routerLink="/">
+      <img src="assets/images/logo/logo.svg" alt="Logo Veterinaria" />
+    </a>
+  </div>
+  <nav class="sidebar-nav">
+    <ul>
+      <!-- Dashboard -->
+      <li class="nav-item">
+        <a routerLink="/app/dashboard" routerLinkActive="active">
+          <span class="icon">
+            <i class="mdi mdi-view-dashboard"></i>
+          </span>
+          <span class="text">Dashboard</span>
+        </a>
+      </li>
+
+      <!-- Menú dinámico desde la API (/api/menus) -->
+      @for (menu of menus(); track menu.codMenu) {
+        @let hijos = hijosDe(menu.codMenu);
+        <li class="nav-item nav-item-has-children">
+          <a
+            href="#0"
+            class="collapsed"
+            data-bs-toggle="collapse"
+            [attr.data-bs-target]="'#ddmenu_' + menu.codMenu"
+            [attr.aria-controls]="'ddmenu_' + menu.codMenu"
+            aria-expanded="false"
+            aria-label="Toggle navigation"
+          >
+            <span class="icon">
+              <i class="mdi mdi-arrow-right-drop-circle"></i>
+            </span>
+            <span class="text">{{ menu.nombreMenu }}</span>
+          </a>
+
+          @if (hijos.length) {
+            <ul [id]="'ddmenu_' + menu.codMenu" class="collapse dropdown-nav">
+              @for (hijo of hijos; track hijo.codMenu) {
+                <li>
+                  <a [routerLink]="hijo.url" routerLinkActive="active">{{ hijo.nombreMenu }}</a>
+                </li>
+              }
+            </ul>
+          }
+        </li>
+      }
+
+      <!-- Cerrar sesión -->
+      <li class="nav-item nav-item-logout">
+        <a href="#0" (click)="cerrarSesion($event)">
+          <span class="icon">
+            <i class="mdi mdi-logout"></i>
+          </span>
+          <span class="text">Cerrar sesión</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+</aside>
+<div class="overlay" [class.active]="sidebarState.active()" (click)="sidebarState.close()"></div>

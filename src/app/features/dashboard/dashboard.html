@@ -1,0 +1,257 @@
+<!-- ========== title-wrapper start ========== -->
+<div class="title-wrapper pt-30">
+  <div class="row align-items-center">
+    <div class="col-md-6">
+      <div class="title">
+        <h2>Panel de control</h2>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="breadcrumb-wrapper">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+              <a routerLink="/app/dashboard">Dashboard</a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">Resumen de ventas</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ========== title-wrapper end ========== -->
+
+@if (error()) {
+  <div class="alert alert-danger py-2 d-flex align-items-center justify-content-between" role="alert">
+    <span>{{ error() }}</span>
+    <button type="button" class="btn btn-sm btn-outline-danger" (click)="cargar()">Reintentar</button>
+  </div>
+}
+
+@if (datos(); as d) {
+  <p class="aviso-alcance">
+    @if (d.soloPropio) {
+      Mostrando solo las ventas registradas con su usuario.
+    } @else {
+      Mostrando las ventas de todos los usuarios.
+    }
+  </p>
+}
+
+<!-- ========== tarjetas ========== -->
+<div class="row">
+  <!-- Ventas de hoy -->
+  <div class="col-xl-3 col-lg-4 col-sm-6">
+    <div class="icon-card mb-30">
+      <div class="icon purple">
+        <i class="lni lni-cart-full"></i>
+      </div>
+      <div class="content">
+        <h6 class="mb-10">{{ datos()?.soloPropio ? 'Mis ventas de hoy' : 'Ventas de hoy' }}</h6>
+        <h3 class="text-bold mb-10">S/ {{ datos()?.ventasHoy ?? 0 | number: '1.2-2' }}</h3>
+        <p class="text-sm text-gray">
+          {{ datos()?.boletasHoy ?? 0 }} {{ datos()?.boletasHoy === 1 ? 'boleta' : 'boletas' }}
+          · ayer: S/ {{ datos()?.ventasAyer ?? 0 | number: '1.2-2' }}
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ventas del mes (con el tope del RUS para el administrador) -->
+  <div class="col-xl-3 col-lg-4 col-sm-6">
+    <div class="icon-card mb-30">
+      <div class="icon success">
+        <i class="lni lni-dollar"></i>
+      </div>
+      <div class="content">
+        <h6 class="mb-10">{{ datos()?.soloPropio ? 'Mis ventas del mes' : 'Ventas del mes' }}</h6>
+        <h3 class="text-bold mb-10">S/ {{ datos()?.ventasMes ?? 0 | number: '1.2-2' }}</h3>
+        @if (datos()?.tope; as t) {
+          @if (t.aplica) {
+            <p class="text-gray detalle-tope">
+              {{ pctTope() | number: '1.0-0' }}% del tope RUS (S/ {{ t.tope | number: '1.0-0' }})
+            </p>
+            <div class="barra-tope" [class.amb]="pctTope() >= 80 && pctTope() < 100" [class.roj]="pctTope() >= 100">
+              <i [style.width.%]="pctTope() > 100 ? 100 : pctTope()"></i>
+            </div>
+          } @else {
+            <p class="text-sm text-gray">{{ datos()?.boletasMes ?? 0 }} boletas en el mes</p>
+          }
+        } @else {
+          <p class="text-sm text-gray">{{ datos()?.boletasMes ?? 0 }} boletas en el mes</p>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Caja de hoy (administrador) o ticket promedio (perfil propio) -->
+  <div class="col-xl-3 col-lg-4 col-sm-6">
+    <div class="icon-card mb-30">
+      <div class="icon primary">
+        <i class="lni lni-credit-cards"></i>
+      </div>
+      <div class="content">
+        @if (datos()?.caja; as c) {
+          <h6 class="mb-10">Caja de hoy</h6>
+          @if (c.abierta) {
+            <h3 class="text-bold mb-10">S/ {{ c.efectivoEsperado | number: '1.2-2' }}</h3>
+            <p class="text-sm text-success">
+              Abierta desde {{ horaApertura(c.fechaApertura) }} <span class="text-gray">· efectivo esperado</span>
+            </p>
+          } @else {
+            <h3 class="text-bold mb-10">Sin caja abierta</h3>
+            <p class="text-sm"><a routerLink="/app/caja">Abrir caja</a></p>
+          }
+        } @else {
+          <h6 class="mb-10">Mi ticket promedio</h6>
+          <h3 class="text-bold mb-10">S/ {{ datos()?.ticketPromedioHoy ?? 0 | number: '1.2-2' }}</h3>
+          <p class="text-sm text-gray">{{ datos()?.boletasHoy ?? 0 }} {{ datos()?.boletasHoy === 1 ? 'boleta' : 'boletas' }} hoy</p>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Unidades vendidas hoy -->
+  <div class="col-xl-3 col-lg-4 col-sm-6">
+    <div class="icon-card mb-30">
+      <div class="icon orange">
+        <i class="lni lni-package"></i>
+      </div>
+      <div class="content">
+        <h6 class="mb-10">{{ datos()?.soloPropio ? 'Mis unidades vendidas hoy' : 'Unidades vendidas hoy' }}</h6>
+        <h3 class="text-bold mb-10">{{ datos()?.unidadesHoy ?? 0 }}</h3>
+        <p class="text-sm text-gray">prendas · ayer: {{ datos()?.unidadesAyer ?? 0 }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== ventas por mes y por día ========== -->
+<div class="row">
+  <div class="col-lg-7">
+    <div class="card-style mb-30">
+      <div class="title d-flex flex-wrap justify-content-between">
+        <div class="left">
+          <h6 class="text-medium mb-10">{{ datos()?.soloPropio ? 'Mis ventas por mes' : 'Ventas por mes' }}</h6>
+          <h3 class="text-bold">S/ {{ totalAnio() | number: '1.2-2' }}</h3>
+        </div>
+        <div class="right">
+          <div class="select-style-1">
+            <div class="select-position select-sm">
+              <select class="light-bg" aria-label="Año" (change)="elegirAnio($any($event.target).value)">
+                @for (a of anios(); track a) {
+                  <option [value]="a" [selected]="a === datos()?.anio">{{ a }}</option>
+                }
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="chart">
+        <canvas #yearlyChart style="width: 100%; height: 360px"></canvas>
+      </div>
+      <div class="leyenda-lineas">
+        <span><b class="actual"></b>{{ datos()?.anio }}</span>
+        <span><b class="anterior"></b>{{ (datos()?.anio ?? 0) - 1 }}</span>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card-style mb-30">
+      <div class="title d-flex flex-wrap align-items-center justify-content-between">
+        <div class="left">
+          <h6 class="text-medium mb-10">{{ datos()?.soloPropio ? 'Mis ventas por día' : 'Ventas por día' }}</h6>
+          <p class="text-sm text-gray mb-0">{{ nombreMesDias() }}</p>
+        </div>
+        <div class="right">
+          <div class="select-style-1">
+            <div class="select-position select-sm">
+              <select class="light-bg" aria-label="Mes" (change)="elegirMesDias($any($event.target).value)">
+                <option value="0" [selected]="mesOffset() === 0">Este mes</option>
+                <option value="-1" [selected]="mesOffset() === -1">Mes anterior</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="chart">
+        <canvas #salesChart style="width: 100%; height: 360px"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== circulares: prendas y ventas por usuario ========== -->
+<div class="row">
+  <div [class]="esAdmin() ? 'col-lg-6' : 'col-12'">
+    <div class="card-style mb-30">
+      <div class="title d-flex flex-wrap justify-content-between align-items-center mb-15">
+        <div class="left">
+          <h6 class="text-medium mb-1">Prendas más vendidas del mes</h6>
+          <p class="text-sm text-gray mb-0">% de las unidades vendidas</p>
+        </div>
+        <div class="right">
+          <div class="select-style-1">
+            <div class="select-position select-sm">
+              <select class="light-bg" aria-label="Estilo" (change)="elegirEstiloPrendas($any($event.target).value)">
+                <option value="plana" [selected]="estiloPrendas() === 'plana'">Circular plana</option>
+                <option value="separada" [selected]="estiloPrendas() === 'separada'">Con sector separado</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pie-fila">
+        <div class="pie-caja"><canvas #prendasChart></canvas></div>
+        <div class="pie-leyenda">
+          @for (p of datos()?.prendas ?? []; track p.nombre; let i = $index) {
+            <div>
+              <i [style.background]="colores[i % colores.length]"></i>
+              <span>{{ p.nombre }}</span>
+              <span class="n">{{ p.unidades }} unid. <small>{{ pctDe(p.unidades, totalPrendas()) }}%</small></span>
+            </div>
+          } @empty {
+            <p class="text-sm text-gray mb-0">{{ cargando() ? 'Cargando...' : 'Aún no hay ventas este mes.' }}</p>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6" [class.d-none]="!esAdmin()">
+    <div class="card-style mb-30">
+      <div class="title d-flex flex-wrap justify-content-between align-items-center mb-15">
+        <div class="left">
+          <h6 class="text-medium mb-1">Ventas por usuario</h6>
+          <p class="text-sm text-gray mb-0">Total: S/ {{ datos()?.totalPorUsuario ?? 0 | number: '1.2-2' }}</p>
+        </div>
+        <div class="right">
+          <div class="select-style-1">
+            <div class="select-position select-sm">
+              <select class="light-bg" aria-label="Periodo" (change)="elegirPeriodoUsuario($any($event.target).value)">
+                <option value="M" [selected]="periodoUsuario() === 'M'">Este mes</option>
+                <option value="H" [selected]="periodoUsuario() === 'H'">Hoy</option>
+                <option value="A" [selected]="periodoUsuario() === 'A'">Mes anterior</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pie-fila">
+        <div class="pie-caja"><canvas #usuariosChart></canvas></div>
+        <div class="pie-leyenda">
+          @for (u of datos()?.porUsuario ?? []; track u.codUsuario; let i = $index) {
+            <div>
+              <i [style.background]="colores[i % colores.length]"></i>
+              <span>{{ u.nombre }}<small class="d-block text-gray">{{ u.codUsuario }}</small></span>
+              <span class="n">S/ {{ u.total | number: '1.2-2' }} <small>{{ pctDe(u.total, datos()?.totalPorUsuario ?? 0) }}%</small></span>
+            </div>
+          } @empty {
+            <p class="text-sm text-gray mb-0">{{ cargando() ? 'Cargando...' : 'No hay ventas en este periodo.' }}</p>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

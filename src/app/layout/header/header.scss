@@ -1,0 +1,18 @@
+
+// Botón de tema: mismo look que la campana
+.theme-box {
+  align-items: center;
+
+  button {
+    align-items: center;
+    background: var(--c-surface-3, #f6f6f6);
+    border: 0;
+    border-radius: 50%;
+    color: var(--c-text, var(--c-text, #5d657b));
+    display: flex;
+    font-size: 20px;
+    height: 46px;
+    justify-content: center;
+    width: 46px;
+  }
+}

@@ -1,0 +1,18 @@
+<div class="campo" [class.invalida]="invalida()">
+  <input
+    type="text"
+    inputmode="numeric"
+    autocomplete="off"
+    placeholder="dd/mm/aaaa"
+    maxlength="10"
+    [id]="inputId()"
+    [value]="texto()"
+    (input)="escribir($event)"
+    (blur)="alSalir()"
+  />
+  <button type="button" class="calendario" title="Elegir fecha" aria-label="Elegir fecha" (click)="abrirCalendario()">
+    <span class="mdi mdi-calendar-month-outline"></span>
+  </button>
+  <!-- selector nativo, oculto: solo se usa para mostrar el calendario -->
+  <input #nativa type="date" class="nativa" tabindex="-1" aria-hidden="true" (change)="alElegir($event)" />
+</div>
