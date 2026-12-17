@@ -1,0 +1,45 @@
+// Reportes de caja. Los controles usan variables --c-* (tema claro/oscuro, regla de 46.3).
+// La HOJA se queda siempre en blanco: representa el documento que se descarga, como la boleta impresa.
+.texto-suave {
+  color: var(--c-muted, #5a6d93);
+}
+
+.selector,
+.grupo-extra {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  label {
+    color: var(--c-muted, #5a6d93);
+    font-size: 12px;
+  }
+
+  select {
+    background: var(--c-surface, #fff);
+    border: 1px solid var(--c-border, #dfe3ea);
+    border-radius: 4px;
+    color: var(--c-text, #5a6d93);
+    height: 38px;
+    padding: 0 10px;
+
+    &:focus {
+      border-color: #365cf5;
+      outline: none;
+    }
+  }
+}
+
+.selector select {
+  max-width: 340px;
+  min-width: 260px;
+}
+
+.grupo-extra select {
+  min-width: 160px;
+}
+
+
+.select-caja {
+  min-width: 340px;
+}

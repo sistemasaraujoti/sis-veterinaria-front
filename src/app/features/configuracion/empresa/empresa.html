@@ -1,0 +1,234 @@
+<!-- ========== title-wrapper start ========== -->
+<div class="title-wrapper pt-30">
+  <div class="row align-items-center">
+    <div class="col-md-6">
+      <div class="title">
+        <h2></h2>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="breadcrumb-wrapper">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+              <a routerLink="/app/dashboard">Dashboard</a>
+            </li>
+            <li class="breadcrumb-item">Configuración</li>
+            <li class="breadcrumb-item active" aria-current="page">Empresa</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ========== title-wrapper end ========== -->
+
+<div class="row">
+  <div class="col-12">
+    <div class="card-style mb-30">
+      <div class="d-flex justify-content-between align-items-center mb-15">
+        <h6 class="mb-0">Configuración de la empresa</h6>
+        <button
+          type="button"
+          class="main-btn success-btn btn-hover btn-sm"
+          [disabled]="!existe()"
+          [title]="existe() ? 'Subir o quitar el logo' : 'Primero guarde los datos de la empresa'"
+          (click)="abrirLogo()"
+        >
+          <span class="mdi mdi-image-outline me-1"></span>
+          Logo
+        </button>
+      </div>
+      <hr class="mt-0" />
+
+      @if (cargando()) {
+        <p class="mb-0">Cargando datos de la empresa...</p>
+      } @else {
+        <div class="row">
+          <div class="col-lg-5">
+            <div class="input-style-1">
+              <label>Razón social <span class="text-danger">*</span></label>
+              <input
+                type="text"
+                placeholder="Razón social"
+                maxlength="250"
+                [value]="razonSocial()"
+                (input)="razonSocial.set($any($event.target).value)"
+              />
+            </div>
+          </div>
+          <div class="col-lg-3">
+            <div class="input-style-1">
+              <label>RUC <span class="text-danger">*</span></label>
+              <input type="text" inputmode="numeric" placeholder="11 dígitos" maxlength="11" [value]="ruc()" (input)="escribirRuc($event)" />
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="input-style-1">
+              <label>Dirección <span class="text-danger">*</span></label>
+              <input
+                type="text"
+                placeholder="Dirección fiscal"
+                maxlength="250"
+                [value]="direccion()"
+                (input)="direccion.set($any($event.target).value)"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-lg-3">
+            <div class="input-style-1">
+              <label>Celular</label>
+              <input type="text" inputmode="tel" placeholder="Celular" maxlength="20" [value]="telefono()" (input)="escribirTelefono($event)" />
+            </div>
+          </div>
+          <div class="col-lg-2">
+            <div class="input-style-1">
+              <label>Moneda <span class="text-danger">*</span></label>
+              <input type="text" placeholder="S/" maxlength="5" [value]="moneda()" (input)="moneda.set($any($event.target).value)" />
+            </div>
+          </div>
+          <div class="col-lg-2">
+            <div class="input-style-1">
+              <label>IGV <span class="text-danger">*</span></label>
+              <input type="text" inputmode="decimal" placeholder="0.18" maxlength="6" [value]="igv()" (input)="escribirIgv($event)" />
+            </div>
+          </div>
+          <div class="col-lg-3">
+            <div class="select-style-1">
+              <label for="regimenEmpresa">Régimen tributario <span class="text-danger">*</span></label>
+              <div class="select-position">
+                <select #r id="regimenEmpresa" (change)="regimen.set($any(r.value))">
+                  @for (opcion of regimenes; track opcion.codigo) {
+                    <option [value]="opcion.codigo" [selected]="opcion.codigo === regimen()">{{ opcion.nombre }}</option>
+                  }
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-5">
+            <div class="input-style-1">
+              <label>Correo <span class="text-danger">*</span></label>
+              <input
+                type="email"
+                placeholder="correo@ejemplo.com"
+                maxlength="100"
+                [value]="correo()"
+                (input)="correo.set($any($event.target).value)"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- datos para comprobantes electrónicos (opcionales) -->
+        <h6 class="subtitulo"><span class="mdi mdi-file-document-outline me-1"></span>Datos para comprobantes <small class="opcional">(opcionales)</small></h6>
+
+        <div class="row">
+          <div class="col-lg-5">
+            <div class="input-style-1">
+              <label>Nombre comercial</label>
+              <input
+                type="text"
+                placeholder="Nombre del negocio"
+                maxlength="250"
+                [value]="nombreComercial()"
+                (input)="nombreComercial.set($any($event.target).value)"
+              />
+            </div>
+          </div>
+          <div class="col-lg-2">
+            <div class="input-style-1">
+              <label>Código de moneda <span class="text-danger">*</span></label>
+              <input type="text" placeholder="PEN" maxlength="3" [value]="codMoneda()" (input)="escribirCodMoneda($event)" />
+            </div>
+          </div>
+          <div class="col-lg-2">
+            <div class="input-style-1">
+              <label>Ubigeo</label>
+              <input type="text" inputmode="numeric" placeholder="6 dígitos" maxlength="6" [value]="ubigeo()" (input)="escribirUbigeo($event)" />
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-lg-4">
+            <div class="input-style-1">
+              <label>Departamento</label>
+              <input
+                type="text"
+                placeholder="Departamento"
+                maxlength="50"
+                [value]="departamento()"
+                (input)="departamento.set($any($event.target).value)"
+              />
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="input-style-1">
+              <label>Provincia</label>
+              <input type="text" placeholder="Provincia" maxlength="50" [value]="provincia()" (input)="provincia.set($any($event.target).value)" />
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="input-style-1">
+              <label>Distrito</label>
+              <input type="text" placeholder="Distrito" maxlength="50" [value]="distrito()" (input)="distrito.set($any($event.target).value)" />
+            </div>
+          </div>
+        </div>
+
+        @if (error()) {
+          <div class="alert alert-danger py-2" role="alert">{{ error() }}</div>
+        }
+
+        <button type="button" class="main-btn primary-btn btn-hover btn-sm" [disabled]="guardando()" (click)="guardar()">
+          <span class="mdi mdi-content-save-outline me-1"></span>
+          {{ guardando() ? 'Guardando...' : 'Guardar' }}
+        </button>
+      }
+    </div>
+  </div>
+</div>
+
+<app-empresa-logo [(abierto)]="logoAbierto" />
+
+@if (confirmando()) {
+  <!-- confirmación antes de guardar: solo se cierra con Sí o No -->
+  <div class="modal fade show d-block" data-bs-theme="light" tabindex="-1" role="alertdialog" aria-modal="true" aria-labelledby="confirmarEmpresaTitulo">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content">
+        <div class="modal-body text-center pb-3">
+          <h5 id="confirmarEmpresaTitulo" class="mb-2">Guardar empresa</h5>
+          <p class="mb-0">¿Seguro que desea guardar los datos de la empresa?</p>
+        </div>
+        <div class="modal-footer justify-content-center">
+          <button type="button" class="main-btn primary-btn btn-hover" [disabled]="guardando()" (click)="confirmarGuardar()">
+            {{ guardando() ? 'Guardando...' : 'Sí' }}
+          </button>
+          <button type="button" class="main-btn light-btn btn-hover" [disabled]="guardando()" (click)="cancelarConfirmacion()">No</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop fade show"></div>
+}
+
+@if (exito()) {
+  <!-- popup de éxito: se cierra con Aceptar -->
+  <div class="modal fade show d-block" data-bs-theme="light" tabindex="-1" role="alertdialog" aria-modal="true" aria-labelledby="exitoEmpresaTitulo">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content">
+        <div class="modal-body text-center pb-3">
+          <h5 id="exitoEmpresaTitulo" class="mb-2">Guardado con éxito</h5>
+          <p class="mb-0">Los datos de la empresa se guardaron correctamente.</p>
+        </div>
+        <div class="modal-footer justify-content-center">
+          <button type="button" class="main-btn primary-btn btn-hover" (click)="aceptarExito()">Aceptar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop fade show"></div>
+}

@@ -1,0 +1,39 @@
+// Título de la sección de datos para comprobantes
+.subtitulo {
+  border-top: 1px solid var(--c-border, var(--c-border, #edf0f5));
+  color: var(--c-primary, var(--c-primary, #365cf5));
+  font-size: 14px;
+  font-weight: 700;
+  margin: 10px 0 20px;
+  padding-top: 20px;
+}
+
+// Aclaración "(opcionales)" junto al título
+.opcional {
+  color: var(--c-muted, var(--c-muted, #8a94a6));
+  font-size: 12px;
+  font-weight: 600;
+  margin-left: 4px;
+}
+
+// Select de régimen: blanco y con las esquinas de los demás campos
+.select-style-1 .select-position select {
+  background: var(--c-surface, var(--c-surface, #fff));
+  border-radius: 4px;
+}
+
+// Popups de confirmación y éxito (look de los otros modales)
+.modal-content {
+  border: 0;
+  border-radius: 10px;
+}
+
+.modal-footer {
+  border-color: var(--c-border, var(--c-border, #efefef));
+  gap: 10px;
+  padding: 20px 30px;
+
+  > * {
+    margin: 0;
+  }
+}

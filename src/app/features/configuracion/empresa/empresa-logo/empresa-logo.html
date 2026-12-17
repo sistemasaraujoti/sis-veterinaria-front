@@ -1,0 +1,91 @@
+@if (abierto()) {
+  <!-- ========== modal "Logo de la empresa" start ========== -->
+  <div class="modal fade show d-block" data-bs-theme="light" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="modalLogoTitulo">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalLogoTitulo">Logo de la empresa</h5>
+          <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrar()"></button>
+        </div>
+
+        <div class="modal-body">
+          <div class="recuadro">
+            @if (vistaPrevia(); as url) {
+              <img [src]="url" alt="Logo de la empresa" />
+            } @else {
+              <span class="vacio">{{ cargando() ? 'Cargando...' : 'Sin logo' }}</span>
+            }
+          </div>
+
+          <input #archivo type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="seleccionarArchivo($event)" />
+          <div class="text-center mb-15">
+            <button type="button" class="main-btn primary-btn-outline btn-hover btn-sm" (click)="archivo.click()">
+              <span class="mdi mdi-image-plus me-1"></span>
+              Elegir imagen
+            </button>
+            <p class="ayuda mb-0 mt-10">JPG, PNG o WEBP. Se reduce a un máximo de 600 x 300 sin deformarse (hasta 1 MB).</p>
+          </div>
+
+          @if (error()) {
+            <div class="alert alert-danger py-2 mb-0" role="alert">{{ error() }}</div>
+          }
+        </div>
+
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="main-btn danger-btn-outline btn-hover me-auto"
+            [disabled]="!tieneLogo() || !!nuevoLogo()"
+            (click)="pedirQuitar()"
+          >
+            Quitar logo
+          </button>
+          <button type="button" class="main-btn primary-btn btn-hover" [disabled]="guardando() || !nuevoLogo()" (click)="guardar()">
+            {{ guardando() ? 'Guardando...' : 'Guardar' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop fade show"></div>
+
+  @if (confirmandoQuitar()) {
+    <!-- confirmación para quitar el logo: solo se cierra con Sí o No -->
+    <div class="modal fade show d-block modal-confirmar" data-bs-theme="light" tabindex="-1" role="alertdialog" aria-modal="true" aria-labelledby="quitarLogoTitulo">
+      <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+          <div class="modal-body text-center pb-3">
+            <h5 id="quitarLogoTitulo" class="mb-2">Quitar logo</h5>
+            <p class="mb-0">¿Seguro que desea quitar el logo de la empresa?</p>
+          </div>
+          <div class="modal-footer justify-content-center">
+            <button type="button" class="main-btn primary-btn btn-hover" [disabled]="quitando()" (click)="confirmarQuitar()">
+              {{ quitando() ? 'Quitando...' : 'Sí' }}
+            </button>
+            <button type="button" class="main-btn light-btn btn-hover" [disabled]="quitando()" (click)="cancelarQuitar()">No</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-backdrop fade show backdrop-confirmar"></div>
+  }
+
+  @if (exito(); as tipo) {
+    <!-- popup de éxito: se cierra con Aceptar -->
+    <div class="modal fade show d-block modal-confirmar" data-bs-theme="light" tabindex="-1" role="alertdialog" aria-modal="true" aria-labelledby="exitoLogoTitulo">
+      <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+          <div class="modal-body text-center pb-3">
+            <h5 id="exitoLogoTitulo" class="mb-2">{{ tipo === 'guardado' ? 'Logo guardado' : 'Logo eliminado' }}</h5>
+            <p class="mb-0">{{ tipo === 'guardado' ? 'El logo se guardó correctamente.' : 'El logo se eliminó correctamente.' }}</p>
+          </div>
+          <div class="modal-footer justify-content-center">
+            <button type="button" class="main-btn primary-btn btn-hover" (click)="aceptarExito()">Aceptar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-backdrop fade show backdrop-confirmar"></div>
+  }
+  <!-- ========== modal "Logo de la empresa" end ========== -->
+}
