@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <!-- Gradiente de fondo idéntico al logo de Bootstrap -->
+    <linearGradient id="bs-bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7952b3" />
+      <stop offset="100%" stop-color="#613d93" />
+    </linearGradient>
+  </defs>
+
+  <!-- Contenedor / Escudo de fondo -->
+  <rect width="512" height="512" rx="100" fill="url(#bs-bg-grad)" />
+
+  <!-- Trazo de la letra 'V' ajustado a las proporciones del logo -->
+  <path d="M 135 150 L 215 362 C 223 382 238 392 256 392 C 274 392 289 382 297 362 L 377 150 C 383 134 372 120 355 120 L 315 120 C 302 120 291 128 286 141 L 256 245 L 226 141 C 221 128 210 120 197 120 L 157 120 C 140 120 129 134 135 150 Z" fill="#ffffff" />
+</svg>
