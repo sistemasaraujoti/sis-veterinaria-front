@@ -1,0 +1,75 @@
+// Mismo look de modal que articulo-editar (los estilos de Angular están encapsulados)
+.modal-content {
+  border: 0;
+  border-radius: 10px;
+}
+
+.modal-header,
+.modal-footer {
+  border-color: var(--c-border, var(--c-border, #efefef));
+  padding: 20px 30px;
+}
+
+.modal-body {
+  padding: 25px 30px 10px;
+}
+
+.modal-footer {
+  gap: 10px;
+
+  > * {
+    margin: 0;
+  }
+}
+
+// Datos del producto: etiqueta en azul y valor en oscuro
+.dato {
+  margin-bottom: 8px;
+
+  strong {
+    color: var(--c-primary, var(--c-primary, #365cf5));
+  }
+}
+
+// Popup de éxito apilado encima del modal principal (Bootstrap: modal 1055, backdrop 1050)
+.backdrop-confirmar {
+  z-index: 1060;
+}
+
+.modal-confirmar {
+  z-index: 1065;
+}
+
+// Etiqueta roja con el stock total resultante
+.nuevo-stock {
+  color: var(--c-bad, #d50100);
+  font-weight: 600;
+  margin: 0 0 15px;
+
+  strong {
+    color: var(--c-bad, #d50100);
+  }
+}
+
+hr {
+  margin: 18px 0;
+}
+
+.input-style-1,
+.select-style-1 {
+  margin-bottom: 20px;
+}
+
+.select-style-1 .select-position select {
+  border-radius: 4px;
+}
+
+.input-style-1 input:disabled {
+  background: var(--c-surface-3, var(--c-surface-3, #e9ecef));
+  cursor: not-allowed;
+}
+
+// El tema oscuro de Bootstrap vuelve blanca la X; el modal es claro, así que se anula
+.modal-header .btn-close {
+  filter: none;
+}

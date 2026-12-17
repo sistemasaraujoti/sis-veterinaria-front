@@ -1,0 +1,68 @@
+// Modal de Bootstrap con el look de card-style de PlainAdmin (igual que el popup Registrar Cliente)
+.modal-content {
+  border: 0;
+  border-radius: 10px;
+}
+
+.modal-header,
+.modal-footer {
+  border-color: var(--c-border, var(--c-border, #efefef));
+  padding: 20px 30px;
+}
+
+.modal-body {
+  padding: 30px 30px 10px;
+}
+
+.modal-footer {
+  gap: 10px;
+
+  > * {
+    margin: 0;
+  }
+}
+
+// PlainAdmin trae 30px de margen bajo cada campo; en el modal se compacta
+.input-style-1 {
+  margin-bottom: 20px;
+}
+
+// Paneles: agrupan los campos del popup (indispensables / adicionales)
+.panel {
+  background: var(--c-surface, var(--c-surface, #fff));
+  border: 1px solid var(--c-border, var(--c-border, #e2e8f0));
+  border-radius: 8px;
+  height: 100%;
+  padding: 18px 20px 0;
+}
+
+.panel-titulo {
+  border-bottom: 1px solid var(--c-border, var(--c-border, #edf0f5));
+  color: var(--c-primary, var(--c-primary, #365cf5));
+  font-size: 14px;
+  font-weight: 700;
+  margin: 0 0 18px;
+  padding-bottom: 10px;
+}
+
+// Aclaración "(opcionales)" junto al título del segundo panel
+.opcional {
+  color: var(--c-muted, var(--c-muted, #8a94a6));
+  font-size: 12px;
+  font-weight: 600;
+  margin-left: 4px;
+}
+
+// El tema oscuro de Bootstrap vuelve blanca la X (filter: invert); el modal es claro, así que se anula
+.modal-header .btn-close {
+  filter: none;
+}
+
+// Popups de confirmación y éxito apilados encima del modal principal (Bootstrap: modal 1055, backdrop 1050)
+.backdrop-confirmar {
+  z-index: 1060;
+}
+
+.modal-confirmar {
+  z-index: 1065;
+}

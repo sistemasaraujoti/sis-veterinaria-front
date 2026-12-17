@@ -1,0 +1,131 @@
+@if (abierto()) {
+  <!-- ========== modal "Modificar foto del Producto" start ========== -->
+  <div
+    class="modal fade show d-block"
+    data-bs-theme="light"
+    tabindex="-1"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalFotoTitulo"
+  >
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalFotoTitulo">Modificar foto del Producto</h5>
+          <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrar()"></button>
+        </div>
+
+        <div class="modal-body">
+          <div class="input-style-1">
+            <label>Código Producto</label>
+            <input type="text" [value]="producto()?.idProducto ?? ''" disabled />
+          </div>
+
+          <div class="selector-archivo">
+            <label for="fotoArchivo">Seleccione una imagen</label>
+            <input id="fotoArchivo" type="file" class="form-control" accept="image/*" (change)="seleccionarArchivo($event)" />
+          </div>
+
+          <p class="medida">Tamaño de imagen (250 x 250)</p>
+
+          <!-- recuadro de vista previa: sin foto muestra el ícono de cámara -->
+          <div class="foto-box">
+            @if (vistaPrevia(); as url) {
+              <img [src]="url" alt="Vista previa de la foto del producto" />
+            } @else {
+              <span class="mdi mdi-camera"></span>
+              <span class="sin-foto">{{ cargando() ? 'Cargando foto...' : 'Producto sin foto' }}</span>
+            }
+          </div>
+
+          @if (error()) {
+            <div class="alert alert-danger py-2" role="alert">{{ error() }}</div>
+          }
+        </div>
+
+        <div class="modal-footer">
+          @if (tieneFoto()) {
+            <button
+              type="button"
+              class="main-btn danger-btn-outline btn-hover me-auto"
+              [disabled]="guardando() || !!nuevaFoto()"
+              [title]="nuevaFoto() ? 'Guarde o cancele la foto nueva antes de quitar la actual' : 'Quitar la foto del producto'"
+              (click)="pedirQuitar()"
+            >
+              <span class="mdi mdi-delete-outline me-1"></span>Quitar foto
+            </button>
+          }
+          <button type="button" class="main-btn light-btn btn-hover" (click)="cerrar()">Cancelar</button>
+          <button
+            type="button"
+            class="main-btn primary-btn btn-hover"
+            [disabled]="guardando() || !nuevaFoto()"
+            (click)="guardar()"
+          >
+            {{ guardando() ? 'Guardando...' : 'Actualizar' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop fade show"></div>
+
+  @if (confirmandoQuitar()) {
+    <!-- confirmación para quitar la foto: solo se cierra con Sí o No -->
+    <div
+      class="modal fade show d-block modal-confirmar"
+      data-bs-theme="light"
+      tabindex="-1"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="quitarFotoTitulo"
+    >
+      <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+          <div class="modal-body text-center pb-3">
+            <h5 id="quitarFotoTitulo" class="mb-2">Quitar foto</h5>
+            <p class="mb-0">
+              ¿Desea quitar la foto del producto <strong>{{ producto()?.idProducto }}</strong>?
+              La foto es común a todos los materiales y tallas de este código.
+            </p>
+          </div>
+          <div class="modal-footer justify-content-center">
+            <button type="button" class="main-btn primary-btn btn-hover" [disabled]="quitando()" (click)="confirmarQuitar()">
+              {{ quitando() ? 'Quitando...' : 'Sí' }}
+            </button>
+            <button type="button" class="main-btn light-btn btn-hover" [disabled]="quitando()" (click)="cancelarQuitar()">No</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-backdrop fade show backdrop-confirmar"></div>
+  }
+
+  @if (exito(); as tipo) {
+    <!-- popup de éxito: se cierra con Aceptar -->
+    <div
+      class="modal fade show d-block modal-confirmar"
+      data-bs-theme="light"
+      tabindex="-1"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="exitoFotoTitulo"
+    >
+      <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+          <div class="modal-body text-center pb-3">
+            <h5 id="exitoFotoTitulo" class="mb-2">{{ tipo === 'eliminada' ? 'Foto eliminada' : 'Foto actualizada' }}</h5>
+            <p class="mb-0">
+              {{ tipo === 'eliminada' ? 'La foto del producto se quitó correctamente.' : 'La foto del producto se guardó correctamente.' }}
+            </p>
+          </div>
+          <div class="modal-footer justify-content-center">
+            <button type="button" class="main-btn primary-btn btn-hover" (click)="aceptarExito()">Aceptar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-backdrop fade show backdrop-confirmar"></div>
+  }
+  <!-- ========== modal "Modificar foto del Producto" end ========== -->
+}

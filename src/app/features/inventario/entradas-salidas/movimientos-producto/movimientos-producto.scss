@@ -1,0 +1,144 @@
+// Mismo look de modal que los otros popups (los estilos de Angular están encapsulados)
+.modal-content {
+  border: 0;
+  border-radius: 10px;
+}
+
+.modal-header,
+.modal-footer {
+  border-color: var(--c-border, var(--c-border, #efefef));
+  padding: 20px 30px;
+}
+
+.modal-body {
+  padding: 25px 30px 10px;
+}
+
+.modal-footer {
+  gap: 10px;
+
+  > * {
+    margin: 0;
+  }
+}
+
+// Código y descripción junto al título
+.producto {
+  color: var(--c-text, var(--c-text, #5d657b));
+  font-size: 14px;
+  font-weight: 600;
+  margin-left: 6px;
+}
+
+// Campos Desde / Hasta (mismo estilo que en la página)
+.fecha {
+  align-items: center;
+  display: flex;
+  gap: 6px;
+
+  label {
+    color: var(--c-text, var(--c-text, #5d657b));
+    font-size: 13px;
+    font-weight: 600;
+    margin: 0;
+  }
+
+  input {
+    background: var(--c-surface, var(--c-surface, #fff));
+    border: 1px solid var(--c-border, var(--c-border, #dfe3ea));
+    border-radius: 4px;
+    height: 38px;
+    padding: 0 10px;
+
+    &:focus {
+      border-color: #365cf5;
+      outline: none;
+    }
+  }
+}
+
+// Buscador a la derecha (misma altura que el selector de filas: 38px)
+.buscador {
+  position: relative;
+  width: 260px;
+
+  .mdi-magnify {
+    color: var(--c-muted, var(--c-muted, #8a94a6));
+    font-size: 18px;
+    left: 11px;
+    pointer-events: none;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  input {
+    background: var(--c-surface, var(--c-surface, #fff));
+    border: 1px solid var(--c-border, var(--c-border, #dfe3ea));
+    border-radius: 4px;
+    height: 38px;
+    padding: 0 12px 0 36px;
+    width: 100%;
+
+    &:focus {
+      border-color: #365cf5;
+      outline: none;
+    }
+  }
+}
+
+// Tabla: mismo diseño que la tabla de Artículos
+// Píldora de la columna Material: mismo estilo que en Artículos
+.pildora-material {
+  background: rgba(245, 39, 80, 0.1);
+  color: #f52750;
+}
+
+.excel-table {
+  border-collapse: collapse;
+  font-size: 13px;
+  width: 100%;
+
+  th,
+  td {
+    border: 1px solid var(--c-border, var(--c-border, #c9d1de));
+    border-left: none;
+    border-right: none;
+    padding: 12px 8px;
+    white-space: nowrap;
+  }
+
+  th {
+    background: #365cf5;
+    text-align: center;
+    vertical-align: middle;
+
+    h6 {
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      margin: 0;
+    }
+  }
+
+  td {
+    background: var(--c-surface, var(--c-surface, #fff));
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  tbody tr:hover td {
+    background: var(--c-tint, var(--c-tint, #eef3ff));
+  }
+
+  // Fila de totales
+  tfoot tr.totales td {
+    background: var(--c-surface-2, var(--c-surface-2, #f6f8fc));
+    border-top: 2px solid #365cf5;
+    font-weight: 700;
+
+    &.derecha {
+      text-align: right;
+    }
+  }
+}

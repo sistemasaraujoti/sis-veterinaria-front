@@ -1,0 +1,289 @@
+@if (abierto()) {
+  <!-- ========== modal "Actualizar producto" start ========== -->
+  <div
+    class="modal fade show d-block"
+    data-bs-theme="light"
+    tabindex="-1"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalEditarTitulo"
+  >
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalEditarTitulo">Actualizar producto</h5>
+          <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrar()"></button>
+        </div>
+
+        <div class="modal-body">
+          <div class="row g-3 mb-3">
+            <!-- panel 1: datos del producto -->
+            <div class="col-lg-6">
+              <div class="panel">
+                <h6 class="panel-titulo"><span class="mdi mdi-tag-outline me-1"></span>Datos del producto</h6>
+
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="input-style-1">
+                      <label>Código de Barras <span class="text-danger">*</span></label>
+                      <input type="text" placeholder="Código de Barras" maxlength="20" [value]="codigo()" disabled />
+                      <button type="button" class="btn btn-link p-0 mt-1" (click)="agregarOtraTalla()">Agregar otra talla</button>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="select-style-1">
+                      <label>Categoría <span class="text-danger">*</span></label>
+                      <div class="select-position">
+                        <select class="light-bg" disabled>
+                          <option value="" [selected]="categoriaSel() === ''">Seleccione una Categoría</option>
+                          @for (cat of categorias(); track cat.idCategoria) {
+                            <option [value]="cat.idCategoria" [selected]="cat.idCategoria === categoriaSel()">{{ cat.descripcion }}</option>
+                          }
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="select-style-1">
+                      <label>Material <span class="text-danger">*</span></label>
+                      <div class="select-position">
+                        <select class="light-bg" disabled>
+                          <option value="" [selected]="materialSel() === ''">Seleccione un Material</option>
+                          @for (mat of materiales(); track mat.idMaterial) {
+                            <option [value]="mat.idMaterial" [selected]="mat.idMaterial === materialSel()">{{ mat.descripcion }}</option>
+                          }
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="select-style-1">
+                      <label>Talla</label>
+                      <div class="select-position">
+                        <select class="light-bg" [disabled]="!agregandoTalla()" (change)="tallaSel.set($any($event.target).value)">
+                          <option value="" [selected]="tallaSel() === ''">Seleccione una Talla</option>
+                          @for (talla of tallas(); track talla.idTalla) {
+                            <option [value]="talla.idTalla" [selected]="talla.idTalla === tallaSel()">{{ talla.descripcion }}</option>
+                          }
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row">
+                  <div class="col-12">
+                    <div class="input-style-1">
+                      <label>Descripción <span class="text-danger">*</span></label>
+                      <input type="text" placeholder="Descripción" maxlength="150" [disabled]="agregandoTalla()" [value]="descripcion()" (input)="descripcion.set($any($event.target).value)" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- panel 2: precios y stock -->
+            <div class="col-lg-6">
+              <div class="panel">
+                <h6 class="panel-titulo"><span class="mdi mdi-cash-multiple me-1"></span>Precios y stock</h6>
+
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="input-style-1">
+                      <label>Precio Compra <span class="text-danger">*</span></label>
+                      <input type="number" min="0" step="0.01" placeholder="Precio de Compra" [value]="precioCompra() ?? ''" (input)="precioCompra.set(leerNumero($event))" />
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="input-style-1">
+                      <label>Precio Venta <span class="text-danger">*</span></label>
+                      <input type="number" min="0" step="0.01" placeholder="Precio de Venta" [value]="precioVenta() ?? ''" (input)="precioVenta.set(leerNumero($event))" />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="input-style-1">
+                      <label>Precio Venta x Mayor <span class="text-danger">*</span></label>
+                      <input type="number" min="0" step="0.01" placeholder="Precio Venta x Mayor" [value]="precioVentaMayor() ?? ''" (input)="precioVentaMayor.set(leerNumero($event))" />
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="input-style-1">
+                      <label>Precio Venta Oferta <span class="text-danger">*</span></label>
+                      <input type="number" min="0" step="0.01" placeholder="Precio Venta Oferta" [value]="precioVentaOferta() ?? ''" (input)="precioVentaOferta.set(leerNumero($event))" />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="input-style-1">
+                      <label>Stock Total</label>
+                      <input type="number" placeholder="Stock Total" [value]="producto()?.stock ?? ''" disabled />
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="input-style-1">
+                      <label>Mínimo Stock <span class="text-danger">*</span></label>
+                      <input type="number" min="0" step="1" placeholder="Mínimo Stock" [value]="stockMinimo() ?? ''" (input)="stockMinimo.set(leerNumero($event))" />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="input-style-1">
+                      <label>Stock</label>
+                      <input type="number" min="0" step="1" placeholder="Stock" [value]="stockTalla() ?? ''" (input)="stockTalla.set(leerNumero($event))" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          @if (errorActualizar()) {
+            <div class="alert alert-danger py-2" role="alert">{{ errorActualizar() }}</div>
+          }
+
+          <!-- tabla de tallas -->
+          <div class="table-wrapper table-responsive">
+            <table class="excel-table">
+              <thead>
+                <tr>
+                  <th><h6>Id</h6></th>
+                  <th><h6>Categoría</h6></th>
+                  <th><h6>Descripción</h6></th>
+                  <th><h6>Material</h6></th>
+                  <th><h6>Talla</h6></th>
+                  <th><h6>Stock</h6></th>
+                  <th><h6>Acción</h6></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (d of detalle(); track d.idMaterial + d.idTalla) {
+                  <tr class="clicable" [class.seleccionada]="seleccionada() === d" (click)="seleccionar(d)">
+                    <td>{{ d.idProducto }}</td>
+                    <td>{{ producto()?.categoria }}</td>
+                    <td>{{ d.descripcion }}</td>
+                    <td>{{ d.material }}</td>
+                    <td>{{ d.talla }}</td>
+                    <td>{{ d.stock }}</td>
+                    <td>
+                      <div class="action">
+                        <button type="button" class="text-danger" aria-label="Quitar" (click)="$event.stopPropagation()">
+                          <i class="lni lni-trash-can"></i>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="7">{{ cargando() ? 'Cargando tallas...' : 'No hay tallas registradas' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="main-btn light-btn btn-hover" (click)="cerrar()">Cerrar</button>
+          <button
+            type="button"
+            class="main-btn primary-btn btn-hover"
+            [disabled]="guardando()"
+            (click)="agregandoTalla() ? registrar() : actualizar()"
+          >
+            {{ guardando() ? 'Guardando...' : agregandoTalla() ? 'Registrar' : 'Actualizar' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop fade show"></div>
+
+  @if (confirmarDescripcion()) {
+    <!-- confirmación: la descripción cambió y se aplicará a todas las tallas -->
+    <div
+      class="modal fade show d-block modal-confirmar"
+      data-bs-theme="light"
+      tabindex="-1"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="confirmarDescTitulo"
+    >
+      <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+          <div class="modal-body text-center pb-3">
+            <h5 id="confirmarDescTitulo" class="mb-2">Cambio de descripción</h5>
+            <p class="mb-0">
+              La descripción se actualizará en las {{ detalle().length }} tallas de este producto.
+              ¿Desea continuar?
+            </p>
+          </div>
+          <div class="modal-footer justify-content-center">
+            <button type="button" class="main-btn primary-btn btn-hover" (click)="confirmarGuardar()">Sí</button>
+            <button type="button" class="main-btn light-btn btn-hover" (click)="cancelarConfirmacion()">No</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-backdrop fade show backdrop-confirmar"></div>
+  }
+
+  @if (actualizacionExitosa()) {
+    <!-- popup de éxito: se cierra con Aceptar -->
+    <div
+      class="modal fade show d-block modal-confirmar"
+      data-bs-theme="light"
+      tabindex="-1"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="exitoEditarTitulo"
+    >
+      <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+          <div class="modal-body text-center pb-3">
+            <h5 id="exitoEditarTitulo" class="mb-2">Actualización exitosa</h5>
+            <p class="mb-0">El producto se actualizó correctamente.</p>
+          </div>
+          <div class="modal-footer justify-content-center">
+            <button type="button" class="main-btn primary-btn btn-hover" (click)="aceptarActualizacion()">Aceptar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-backdrop fade show backdrop-confirmar"></div>
+  }
+  @if (registroExitoso()) {
+    <!-- popup de éxito tras registrar una talla nueva: se cierra con Aceptar -->
+    <div
+      class="modal fade show d-block modal-confirmar"
+      data-bs-theme="light"
+      tabindex="-1"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="exitoRegistroTitulo"
+    >
+      <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+          <div class="modal-body text-center pb-3">
+            <h5 id="exitoRegistroTitulo" class="mb-2">Registro exitoso</h5>
+            <p class="mb-0">La talla se registró correctamente.</p>
+          </div>
+          <div class="modal-footer justify-content-center">
+            <button type="button" class="main-btn primary-btn btn-hover" (click)="aceptarRegistro()">Aceptar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-backdrop fade show backdrop-confirmar"></div>
+  }
+  <!-- ========== modal "Actualizar producto" end ========== -->
+}

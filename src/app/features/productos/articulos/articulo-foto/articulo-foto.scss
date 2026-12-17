@@ -1,0 +1,96 @@
+// Mismo look de modal que articulo-stock (los estilos de Angular están encapsulados)
+.modal-content {
+  border: 0;
+  border-radius: 10px;
+}
+
+.modal-header,
+.modal-footer {
+  border-color: var(--c-border, var(--c-border, #efefef));
+  padding: 20px 30px;
+}
+
+.modal-body {
+  padding: 25px 30px 10px;
+}
+
+.modal-footer {
+  gap: 10px;
+
+  > * {
+    margin: 0;
+  }
+}
+
+.input-style-1 {
+  margin-bottom: 20px;
+}
+
+.input-style-1 input:disabled {
+  background: var(--c-surface-3, var(--c-surface-3, #e9ecef));
+  cursor: not-allowed;
+}
+
+// Popup de éxito apilado encima del modal principal (Bootstrap: modal 1055, backdrop 1050)
+.backdrop-confirmar {
+  z-index: 1060;
+}
+
+.modal-confirmar {
+  z-index: 1065;
+}
+
+// Selector de archivo
+.selector-archivo {
+  margin-bottom: 8px;
+
+  label {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+}
+
+// Leyenda de la medida
+.medida {
+  color: var(--c-bad, #d50100);
+  font-size: 13px;
+  margin: 0 0 12px;
+}
+
+// Recuadro de 250 x 250 con la vista previa
+.foto-box {
+  align-items: center;
+  background: var(--c-surface-3, var(--c-surface-3, #f1f1f1));
+  border: 1px solid #adb5bd;
+  color: #9aa0a6;
+  display: flex;
+  flex-direction: column;
+  height: 250px;
+  justify-content: center;
+  margin-bottom: 20px;
+  overflow: hidden;
+  width: 250px;
+
+  .mdi-camera {
+    font-size: 110px;
+    line-height: 1;
+  }
+
+  .sin-foto {
+    font-size: 20px;
+    margin-top: 6px;
+  }
+
+  img {
+    height: 100%;
+    object-fit: contain;
+    width: 100%;
+  }
+}
+
+// El tema oscuro de Bootstrap vuelve blanca la X; el modal es claro, así que se anula
+.modal-header .btn-close {
+  filter: none;
+}

@@ -1,0 +1,234 @@
+<!-- ========== title-wrapper start ========== -->
+<div class="title-wrapper pt-30">
+  <div class="row align-items-center">
+    <div class="col-md-6">
+      <div class="title">
+        <h2></h2>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="breadcrumb-wrapper">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+              <a routerLink="/app/dashboard">Dashboard</a>
+            </li>
+            <li class="breadcrumb-item">Mantenimiento</li>
+            <li class="breadcrumb-item active" aria-current="page">Paleta de colores</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ========== title-wrapper end ========== -->
+
+<div class="card-style mb-30">
+  <div class="d-flex justify-content-between align-items-center mb-15">
+    <h6 class="mb-0">Paleta de colores del almacén</h6>
+  </div>
+  <hr class="mt-0" />
+
+  @if (mensajeOk()) {
+    <div class="alert alert-success py-2" role="alert">{{ mensajeOk() }}</div>
+  }
+  @if (avisoHex()) {
+    <div class="alert alert-warning py-2" role="alert">{{ avisoHex() }}</div>
+  }
+
+  <!-- barra de herramientas -->
+  <div class="barra">
+    <div class="buscador">
+      <span class="mdi mdi-magnify"></span>
+      <input
+        type="search"
+        placeholder="Buscar por nombre o código"
+        [value]="filtro()"
+        (input)="filtro.set($any($event.target).value)"
+      />
+    </div>
+
+    <select title="Estado" [value]="estadoFiltro()" (change)="estadoFiltro.set($any($event.target).value)">
+      <option value="act">Solo habilitados</option>
+      <option value="todos">Todos</option>
+      <option value="ina">Deshabilitados</option>
+    </select>
+
+    <select title="Orden" [value]="orden()" (change)="orden.set($any($event.target).value)">
+      <option value="tono">Ordenar por tono</option>
+      <option value="nombre">Ordenar por nombre</option>
+      <option value="reciente">Más recientes</option>
+    </select>
+
+    <div class="derecha">
+      <div class="vista-sel">
+        <button type="button" [class.on]="vista() === 'grid'" (click)="elegirVista('grid')">Cuadrícula</button>
+        <button type="button" [class.on]="vista() === 'franjas'" (click)="elegirVista('franjas')">Franjas</button>
+        <button type="button" [class.on]="vista() === 'tabla'" (click)="elegirVista('tabla')">Tabla</button>
+      </div>
+      <button type="button" class="main-btn primary-btn btn-hover btn-sm" (click)="abrirNuevo()">+ Nuevo color</button>
+    </div>
+  </div>
+
+  <!-- familias -->
+  <div class="familias">
+    <button type="button" class="fam" [class.on]="!familiaSel()" (click)="elegirFamilia(null)">Todas</button>
+    @for (f of familias; track f.nombre) {
+      <button type="button" class="fam" [class.on]="familiaSel() === f.nombre" (click)="elegirFamilia(f.nombre)">
+        <i [style.background]="f.color"></i>{{ f.nombre }}
+      </button>
+    }
+  </div>
+
+  <!-- vista cuadrícula -->
+  @if (vista() === 'grid') {
+    <div class="grid-colores">
+      @for (c of visibles(); track c.idColor) {
+        <div class="tile" [class.inactivo]="!habilitado(c)" [style.--c]="c.hex" (click)="copiar(c)" title="Copiar código">
+          <div class="tira mono">
+            <span>{{ c.hex }}</span>
+            <span>{{ c.familia }}</span>
+          </div>
+          <div class="cuerpo">
+            <div class="cab">
+              <div class="icono" [style.background]="c.hex"></div>
+              <div class="textos">
+                <div class="nombre">{{ c.descripcion }}</div>
+                <div class="sub">Familia {{ c.familia.toLowerCase() }}</div>
+              </div>
+            </div>
+            <span class="chip mono" [class.off]="!habilitado(c)">{{ textoEstado(c) }}</span>
+            <div class="desc">RGB {{ rgb(c.hex) }}</div>
+            <div class="nota-f">Toca el recuadro para copiar el código.</div>
+            <div class="acciones">
+              <button type="button" class="copiar" (click)="copiar(c, $event)">Copiar código</button>
+              <button type="button" class="mas" title="Editar" (click)="abrirEditar(c, $event)"><i class="lni lni-pencil"></i></button>
+            </div>
+          </div>
+        </div>
+      }
+      <button type="button" class="nueva" (click)="abrirNuevo()">
+        <b>+</b>
+        {{ cargando() ? 'Cargando colores...' : colores().length ? 'Agregar color' : 'Aún no hay colores. Agrega el primero' }}
+      </button>
+    </div>
+  }
+
+  <!-- vista franjas -->
+  @if (vista() === 'franjas') {
+    <div class="franjas">
+      @for (c of visibles(); track c.idColor) {
+        <div class="franja" [class.inactivo]="!habilitado(c)" [style.background]="c.hex" (click)="copiar(c)" title="Copiar código">
+          <div class="t">{{ c.descripcion }}<span>{{ c.hex }}</span></div>
+          <button type="button" class="editar" title="Editar" (click)="abrirEditar(c, $event)"><i class="lni lni-pencil"></i></button>
+        </div>
+      } @empty {
+        <p class="vacio">{{ cargando() ? 'Cargando colores...' : 'No hay colores para mostrar.' }}</p>
+      }
+    </div>
+  }
+
+  <!-- vista tabla -->
+  @if (vista() === 'tabla') {
+    <div class="table-wrapper table-responsive">
+      <table class="excel-table">
+        <thead>
+          <tr>
+            <th><h6>Color</h6></th>
+            <th><h6>Nombre</h6></th>
+            <th><h6>Código</h6></th>
+            <th><h6>Familia</h6></th>
+            <th><h6>Estado</h6></th>
+            <th><h6>Opciones</h6></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of visibles(); track c.idColor) {
+            <tr [class.deshabilitado]="!habilitado(c)">
+              <td><span class="chip-color" [style.background]="c.hex"></span></td>
+              <td class="izquierda">{{ c.descripcion }}</td>
+              <td class="mono">{{ c.hex }}</td>
+              <td>{{ c.familia }}</td>
+              <td>
+                <span class="status-btn" [class.success-btn]="habilitado(c)" [class.close-btn]="!habilitado(c)">{{ textoEstado(c) }}</span>
+              </td>
+              <td>
+                <div class="action d-flex justify-content-center gap-2">
+                  <button type="button" class="text-primary" title="Copiar código" (click)="copiar(c)"><i class="lni lni-files"></i></button>
+                  <button type="button" class="text-primary" title="Editar" (click)="abrirEditar(c)"><i class="lni lni-pencil"></i></button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6">{{ cargando() ? 'Cargando colores...' : 'No hay colores para mostrar.' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <p class="pie">{{ resumen() }} Toca un color para copiar su código; el lápiz lo edita.</p>
+</div>
+
+@if (copiado()) {
+  <div class="toast-copiado" role="status">{{ copiado() }}</div>
+}
+
+@if (modalAbierto()) {
+  <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="colorTitulo" (click)="cerrarModal()">
+    <div class="modal-dialog modal-dialog-centered" (click)="$event.stopPropagation()">
+      <div class="modal-content">
+        <div class="previa" [style.background]="previa()"></div>
+        <div class="modal-body">
+          <h5 id="colorTitulo" class="mb-3">
+            {{ editando() ? 'Editar color ' + editando()!.idColor : 'Nuevo color' }}
+          </h5>
+
+          <label class="etiqueta">Elegir color</label>
+          <app-selector-color [hex]="hex()" (hexChange)="alCambiarHex($event)" />
+
+          <div class="input-style-1 mt-3">
+            <label>Nombre <span class="text-danger">*</span></label>
+            <input
+              type="text"
+              placeholder="Ej.: Rojo cereza"
+              maxlength="150"
+              [value]="nombre()"
+              (input)="nombre.set($any($event.target).value)"
+              (keydown.enter)="guardar()"
+            />
+          </div>
+
+          <div class="select-style-1">
+            <label>Familia (se sugiere sola, puedes cambiarla)</label>
+            <div class="select-position">
+              <select [value]="familia()" (change)="alCambiarFamilia($any($event.target).value)">
+                @for (f of familias; track f.nombre) {
+                  <option [value]="f.nombre" [selected]="f.nombre === familia()">{{ f.nombre }}</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          @if (errorForm()) {
+            <div class="alert alert-danger py-2 mb-0" role="alert">{{ errorForm() }}</div>
+          }
+        </div>
+        <div class="modal-footer">
+          @if (editando(); as e) {
+            <button type="button" class="main-btn danger-btn-outline btn-hover me-auto" [disabled]="guardando()" (click)="cambiarEstado()">
+              {{ habilitado(e) ? 'Deshabilitar' : 'Habilitar' }}
+            </button>
+          }
+          <button type="button" class="main-btn light-btn btn-hover" [disabled]="guardando()" (click)="cerrarModal()">Cancelar</button>
+          <button type="button" class="main-btn primary-btn btn-hover" [disabled]="guardando()" (click)="guardar()">
+            {{ guardando() ? 'Guardando...' : 'Guardar' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop fade show"></div>
+}

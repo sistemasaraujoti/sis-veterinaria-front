@@ -1,0 +1,127 @@
+// Modal de Bootstrap con el look de card-style de PlainAdmin (igual que modals.html de la plantilla)
+.modal-content {
+  border: 0;
+  border-radius: 10px;
+}
+
+.modal-header,
+.modal-footer {
+  border-color: var(--c-border, var(--c-border, #efefef));
+  padding: 20px 30px;
+}
+
+.modal-body {
+  padding: 30px 30px 10px;
+}
+
+.modal-footer {
+  gap: 10px;
+
+  > * {
+    margin: 0;
+  }
+}
+
+// PlainAdmin trae 30px de margen bajo cada campo; en el modal se compacta
+.input-style-1,
+.select-style-1 {
+  margin-bottom: 20px;
+}
+
+// Que los combos tengan el mismo radio que los inputs
+.select-style-1 .select-position select {
+  border-radius: 4px;
+}
+
+// Stock total: se calcula a partir de las tallas, no se e
+.input-style-1 input:disabled {
+  background: var(--c-surface-3, var(--c-surface-3, #e9ecef));
+  cursor: not-allowed;
+}
+
+// Paneles: agrupan los campos del popup (datos del producto / precios y stock)
+.panel {
+  background: var(--c-surface, var(--c-surface, #fff));
+  border: 1px solid var(--c-border, var(--c-border, #e2e8f0));
+  border-radius: 8px;
+  height: 100%;
+  padding: 18px 20px 0;
+}
+
+.panel-titulo {
+  border-bottom: 1px solid var(--c-border, var(--c-border, #edf0f5));
+  color: var(--c-primary, var(--c-primary, #365cf5));
+  font-size: 14px;
+  font-weight: 700;
+  margin: 0 0 18px;
+  padding-bottom: 10px;
+}
+
+// Alinear el botón "Agregar" con los inputs de su fila
+.btn-agregar {
+  margin-bottom: 20px;
+}
+// El tema oscuro de Bootstrap vuelve blanca la X (filter: invert); el modal es claro, así que se anula
+.modal-header .btn-close {
+  filter: none;
+}
+// Popup de confirmación apilado encima del modal principal (Bootstrap: modal 1055, backdrop 1050)
+.backdrop-confirmar {
+  z-index: 1060;
+}
+
+.modal-confirmar {
+  z-index: 1065;
+}
+
+// Tabla de tallas: mismo diseño que la tabla de Artículos
+.excel-table {
+  border-collapse: collapse;
+  font-size: 13px;
+  width: 100%;
+
+  th,
+  td {
+    border: 1px solid var(--c-border, var(--c-border, #c9d1de));
+    border-left: none;
+    border-right: none;
+    padding: 15px 8px;
+    white-space: nowrap;
+  }
+
+  th {
+    background: #365cf5;
+    text-align: center;
+    vertical-align: middle;
+
+    h6 {
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      margin: 0;
+    }
+  }
+
+  td {
+    background: var(--c-surface, var(--c-surface, #fff));
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  tbody tr:hover td {
+    background: var(--c-tint, var(--c-tint, #eef3ff));
+  }
+
+  .action button {
+    background: transparent;
+    border: none;
+    padding: 0 4px;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+
+    &:hover {
+      opacity: 0.7;
+    }
+  }
+}

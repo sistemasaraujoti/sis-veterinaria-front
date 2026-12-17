@@ -1,0 +1,477 @@
+// Barra de herramientas
+.barra {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+
+  select {
+    background: var(--c-surface, #fff);
+    border: 1px solid var(--c-border, #dfe3ea);
+    border-radius: 4px;
+    color: var(--c-text, #5d657b);
+    height: 38px;
+    padding: 0 10px;
+  }
+
+  .derecha {
+    align-items: center;
+    display: flex;
+    gap: 10px;
+    margin-left: auto;
+  }
+}
+
+.buscador {
+  position: relative;
+  width: 260px;
+
+  .mdi-magnify {
+    color: var(--c-muted, #8a94a6);
+    font-size: 18px;
+    left: 11px;
+    pointer-events: none;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  input {
+    background: var(--c-surface, #fff);
+    border: 1px solid var(--c-border, #dfe3ea);
+    border-radius: 4px;
+    color: var(--c-text, #5d657b);
+    height: 38px;
+    padding: 0 12px 0 36px;
+    width: 100%;
+
+    &:focus {
+      border-color: #365cf5;
+      outline: none;
+    }
+  }
+}
+
+.vista-sel {
+  border: 1px solid var(--c-border, #dfe3ea);
+  border-radius: 4px;
+  display: inline-flex;
+  overflow: hidden;
+
+  button {
+    background: var(--c-surface, #fff);
+    border: 0;
+    color: var(--c-muted, #8a94a6);
+    cursor: pointer;
+    height: 38px;
+    padding: 0 12px;
+
+    &.on {
+      background: var(--c-tint, #eef3ff);
+      color: #365cf5;
+      font-weight: 600;
+    }
+  }
+}
+
+// Chips de familia
+.familias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.fam {
+  align-items: center;
+  background: var(--c-surface, #fff);
+  border: 1px solid var(--c-border, #dfe3ea);
+  border-radius: 99px;
+  color: var(--c-text, #5d657b);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 12px;
+  gap: 6px;
+  padding: 3px 12px;
+
+  i {
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    border-radius: 50%;
+    display: inline-block;
+    height: 10px;
+    width: 10px;
+  }
+
+  &.on {
+    background: var(--c-tint, #eef3ff);
+    border-color: #365cf5;
+    color: #365cf5;
+    font-weight: 600;
+  }
+}
+
+// Vista cuadrícula: recuadros pegados (estilo Artcraft). Al pasar el mouse se iluminan con el color de la prenda.
+.grid-colores {
+  border-left: 1px solid var(--c-border, #dfe3ea);
+  border-top: 1px solid var(--c-border, #dfe3ea);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+}
+
+.mono {
+  font-family: ui-monospace, Consolas, 'Courier New', monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tile {
+  --c: #888;
+  --c-claro: color-mix(in srgb, var(--c) 70%, #fff);
+  background: var(--c-surface, #fff);
+  border-bottom: 1px solid var(--c-border, #dfe3ea);
+  border-right: 1px solid var(--c-border, #dfe3ea);
+  cursor: pointer;
+  position: relative;
+  transition:
+    background 0.18s,
+    box-shadow 0.18s;
+
+  .tira {
+    border-bottom: 1px solid var(--c-border, #dfe3ea);
+    color: var(--c-muted, #8a94a6);
+    display: flex;
+    font-size: 11px;
+    justify-content: space-between;
+    padding: 10px 16px;
+    transition: color 0.18s;
+  }
+
+  .cuerpo {
+    padding: 18px 16px 14px;
+  }
+
+  .cab {
+    align-items: center;
+    display: flex;
+    gap: 14px;
+  }
+
+  .icono {
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 12px;
+    flex: none;
+    height: 58px;
+    transition:
+      box-shadow 0.18s,
+      transform 0.18s;
+    width: 58px;
+  }
+
+  .textos {
+    min-width: 0;
+  }
+
+  .nombre {
+    color: var(--c-heading, #1a2142);
+    font-size: 21px;
+    font-weight: 800;
+    line-height: 1.1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: color 0.18s;
+    white-space: nowrap;
+  }
+
+  .sub {
+    color: var(--c-muted, #8a94a6);
+    font-size: 13px;
+    margin-top: 3px;
+  }
+
+  .chip {
+    border: 1px solid #365cf5;
+    color: #365cf5;
+    display: inline-block;
+    font-size: 10px;
+    margin: 16px 0 12px;
+    padding: 3px 7px;
+
+    &.off {
+      border-color: var(--c-muted, #8a94a6);
+      color: var(--c-muted, #8a94a6);
+    }
+  }
+
+  .desc {
+    color: var(--c-text, #5d657b);
+    font-size: 13px;
+  }
+
+  .nota-f {
+    color: var(--c-muted, #8a94a6);
+    font-size: 12px;
+    margin: 6px 0 16px;
+  }
+
+  .acciones {
+    display: flex;
+    gap: 8px;
+  }
+
+  .copiar {
+    background: var(--d-primary, #365cf5);
+    border: 0;
+    color: #fff;
+    cursor: pointer;
+    flex: 1;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    padding: 10px;
+    text-transform: uppercase;
+    transition: filter 0.15s;
+
+    &:hover {
+      filter: brightness(1.12);
+    }
+  }
+
+  .mas {
+    background: transparent;
+    border: 1px solid var(--c-border, #dfe3ea);
+    color: var(--c-text, #5d657b);
+    cursor: pointer;
+    width: 38px;
+  }
+
+  &.inactivo {
+    opacity: 0.5;
+  }
+
+  // El efecto: borde superior de color, fondo teñido y brillo con el color de la prenda
+  &:hover {
+    background: color-mix(in srgb, var(--c) 11%, var(--c-surface, #fff));
+    box-shadow: inset 0 2px 0 var(--c);
+
+    .tira,
+    .nombre {
+      color: var(--c-claro);
+    }
+
+    .icono {
+      box-shadow: 0 0 26px color-mix(in srgb, var(--c) 55%, transparent);
+      transform: scale(1.04);
+    }
+  }
+}
+
+// Con fondo claro el tono "claro" del color no se lee: se usa el color tal cual
+:host-context([data-bs-theme='light']) .tile {
+  --c-claro: var(--c);
+}
+
+.nueva {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--c-border, #dfe3ea);
+  border-right: 1px solid var(--c-border, #dfe3ea);
+  color: var(--c-muted, #8a94a6);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  justify-content: center;
+  min-height: 280px;
+  padding: 10px;
+  text-align: center;
+
+  b {
+    font-size: 34px;
+    font-weight: 400;
+    line-height: 1;
+  }
+
+  &:hover {
+    background: color-mix(in srgb, #365cf5 8%, var(--c-surface, #fff));
+    box-shadow: inset 0 2px 0 #365cf5;
+    color: #365cf5;
+  }
+}
+
+// Vista franjas
+.franjas {
+  border: 1px solid var(--c-border, #dfe3ea);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.franja {
+  align-items: flex-end;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  min-height: 90px;
+  padding: 18px 16px;
+  position: relative;
+
+  &.inactivo {
+    opacity: 0.45;
+  }
+
+  .t {
+    background: rgba(0, 0, 0, 0.28);
+    border-radius: 6px;
+    color: #fff;
+    font-size: 13px;
+    padding: 3px 10px;
+
+    span {
+      font-family: ui-monospace, Consolas, monospace;
+      margin-left: 8px;
+      opacity: 0.85;
+    }
+  }
+
+  .editar {
+    background: rgba(255, 255, 255, 0.92);
+    border: 0;
+    border-radius: 4px;
+    color: #1f2933;
+    cursor: pointer;
+    height: 28px;
+    width: 28px;
+  }
+}
+
+.vacio {
+  color: var(--c-muted, #8a94a6);
+  margin: 0;
+  padding: 24px;
+  text-align: center;
+}
+
+// Vista tabla (mismo diseño que Materiales)
+.excel-table {
+  border-collapse: collapse;
+  font-size: 13px;
+  width: 100%;
+
+  th,
+  td {
+    border: 1px solid var(--c-border, #c9d1de);
+    border-left: none;
+    border-right: none;
+    padding: 12px 8px;
+    white-space: nowrap;
+  }
+
+  th {
+    background: #365cf5;
+    text-align: center;
+    vertical-align: middle;
+
+    h6 {
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      margin: 0;
+    }
+  }
+
+  td {
+    background: var(--c-surface, #fff);
+    color: var(--c-text, #5d657b);
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  td.izquierda {
+    text-align: left;
+  }
+
+  td.mono {
+    font-family: ui-monospace, Consolas, monospace;
+  }
+
+  tbody tr:hover td {
+    background: var(--c-tint, #eef3ff);
+  }
+
+  tbody tr.deshabilitado td {
+    color: var(--c-muted, #8a94a6);
+  }
+
+  .action button {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+    padding: 0 4px;
+
+    &:hover {
+      opacity: 0.7;
+    }
+  }
+}
+
+.chip-color {
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+  display: inline-block;
+  height: 22px;
+  vertical-align: middle;
+  width: 34px;
+}
+
+.pie {
+  color: var(--c-muted, #8a94a6);
+  font-size: 12px;
+  margin: 12px 0 0;
+}
+
+// Aviso al copiar
+.toast-copiado {
+  background: #1e293b;
+  border-radius: 99px;
+  bottom: 24px;
+  color: #fff;
+  left: 50%;
+  padding: 8px 16px;
+  position: fixed;
+  transform: translateX(-50%);
+  z-index: 2000;
+}
+
+// Popup
+.modal-content {
+  border: 0;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.previa {
+  height: 110px;
+}
+
+.etiqueta {
+  color: var(--c-muted, #8a94a6);
+  display: block;
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+
+.modal-footer {
+  border-color: var(--c-border, #efefef);
+  gap: 10px;
+
+  > * {
+    margin: 0;
+  }
+
+  .me-auto {
+    margin-right: auto;
+  }
+}
