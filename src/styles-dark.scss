@@ -1,0 +1,356 @@
+// ============================================================
+// Tema oscuro. Todo vive bajo [data-bs-theme='dark'] (lo pone ThemeService).
+// Para deshacerlo: quitar la línea `@use 'styles-dark';` de styles.scss y borrar este archivo.
+// ============================================================
+
+[data-bs-theme='dark'] {
+  color-scheme: dark;
+
+  // Paleta
+  --d-bg: #0d1120;
+  --d-surface: #151a2d;
+  --d-surface-2: #1c2238;
+  --d-hover: #232a47;
+  --d-border: #283050;
+  --d-text: #dfe3f2;
+  --d-heading: #f2f4fc;
+  --d-muted: #97a1c2;
+  --d-primary: #5b7bff;
+
+  // Variables que usan los estilos de cada pantalla (var(--c-xxx, claro))
+  --c-surface: #151a2d;
+  --c-surface-2: #1a2036;
+  --c-surface-3: #232a47;
+  --c-tint: rgba(91, 123, 255, 0.16);
+  --c-tint-2: rgba(91, 123, 255, 0.26);
+  --c-info-bg: rgba(91, 123, 255, 0.18);
+  --c-ok-bg: rgba(52, 211, 153, 0.14);
+  --c-warn-bg: rgba(245, 158, 11, 0.16);
+  --c-bad-bg: rgba(248, 113, 113, 0.16);
+  --c-border: #283050;
+  --c-heading: #f2f4fc;
+  --c-text: #c3c9e0;
+  --c-muted: #8f99bb;
+  --c-ok: #4ade80;
+  --c-warn: #fbbf24;
+  --c-bad: #f87171;
+  --c-info: #9db4ff;
+  --c-primary: #7d96ff;
+
+  // Variables de Bootstrap: así modales, dropdowns, tablas y formularios heredan la paleta
+  --bs-body-bg: var(--d-surface);
+  --bs-body-bg-rgb: 21, 26, 45;
+  --bs-body-color: var(--d-text);
+  --bs-body-color-rgb: 223, 227, 242;
+  --bs-emphasis-color: var(--d-heading);
+  --bs-secondary-color: var(--d-muted);
+  --bs-secondary-bg: var(--d-surface-2);
+  --bs-tertiary-bg: var(--d-surface-2);
+  --bs-border-color: var(--d-border);
+  --bs-heading-color: var(--d-heading);
+  --bs-link-color: var(--d-primary);
+
+  body {
+    background: var(--d-bg);
+    color: var(--d-text);
+  }
+
+  h1, h2, h3, h4, h5, h6,
+  .h1, .h2, .h3, .h4, .h5, .h6,
+  .fw-500, .fw-bold {
+    color: var(--d-heading);
+  }
+
+  .text-dark {
+    color: var(--d-heading) !important;
+  }
+
+  .text-primary {
+    color: var(--d-primary) !important;
+  }
+
+  p, label, .text-medium, .text-sm, .text-gray {
+    color: var(--d-muted);
+  }
+
+  hr {
+    border-color: var(--d-border);
+    opacity: 1;
+  }
+
+  // ---------- Estructura ----------
+  .header,
+  .sidebar-nav-wrapper {
+    background: var(--d-surface);
+    box-shadow: 0 0 0 1px var(--d-border);
+  }
+
+  .header .header-left .header-search form input {
+    background: var(--d-surface-2);
+    border-color: var(--d-border);
+    color: var(--d-text);
+
+    &:focus {
+      background: var(--d-surface-2);
+      border-color: var(--d-primary);
+    }
+
+    &::placeholder {
+      color: var(--d-muted);
+    }
+  }
+
+  .header .header-right button,
+  .header .header-right .theme-box button {
+    background: var(--d-surface-2);
+    border-color: var(--d-surface-2);
+    color: var(--d-text);
+  }
+
+  .header .header-right .dropdown-menu li a:hover,
+  .header .header-right .profile-box .dropdown-menu li a:hover,
+  .header .header-right .profile-box .dropdown-menu .author-info:hover {
+    background: var(--d-hover);
+  }
+
+  .header .header-right .profile-box .profile-info .info h6,
+  .header .header-right .profile-box .profile-info .info p {
+    color: var(--d-heading);
+  }
+
+  .header .header-right .profile-box .profile-info .info p {
+    color: var(--d-muted);
+  }
+
+  .sidebar-nav-wrapper {
+    .navbar-logo img {
+      filter: invert(1) hue-rotate(180deg);
+    }
+
+    .sidebar-nav ul .nav-item a,
+    .sidebar-nav ul .nav-item a span.text {
+      color: var(--d-muted);
+    }
+
+    .sidebar-nav ul .nav-item.active > a,
+    .sidebar-nav ul .nav-item.active > a.collapsed,
+    .sidebar-nav ul .nav-item:hover > a,
+    .sidebar-nav ul .nav-item:hover > a.collapsed,
+    .sidebar-nav ul .nav-item a:not(.collapsed) {
+      color: var(--d-heading);
+    }
+
+    .sidebar-nav ul .nav-item.nav-item-has-children ul li a {
+      color: var(--d-muted);
+
+      &.active,
+      &:hover {
+        color: var(--d-primary);
+      }
+    }
+  }
+
+  .main-wrapper .footer p,
+  .main-wrapper .footer a {
+    color: var(--d-muted);
+  }
+
+  // ---------- Tarjetas ----------
+  .card-style,
+  .card-style-1, .card-style-2, .card-style-3,
+  .card-style-4, .card-style-5, .card-style-6,
+  .icon-card,
+  .card {
+    background: var(--d-surface);
+    box-shadow: 0 0 0 1px var(--d-border);
+    color: var(--d-text);
+  }
+
+  // ---------- Formularios ----------
+  .form-control,
+  .form-select,
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not(.btn),
+  select,
+  textarea,
+  .input-style-1 input,
+  .input-style-1 textarea,
+  .input-style-1 select,
+  .select-style-1 .select-position select {
+    background-color: var(--d-surface-2);
+    border-color: var(--d-border);
+    color: var(--d-text);
+
+    &:focus {
+      background-color: var(--d-surface-2);
+      border-color: var(--d-primary);
+      color: var(--d-heading);
+      box-shadow: 0 0 0 3px rgba(91, 123, 255, 0.18);
+    }
+
+    &::placeholder {
+      color: #6f7a9e;
+    }
+
+    &:disabled,
+    &[readonly] {
+      background-color: #121729;
+      color: var(--d-muted);
+    }
+  }
+
+  .input-style-1 label,
+  .select-style-1 label {
+    color: var(--d-text);
+  }
+
+  .form-check-input {
+    background-color: var(--d-surface-2);
+    border-color: #3a4468;
+
+    &:checked {
+      background-color: var(--d-primary);
+      border-color: var(--d-primary);
+    }
+  }
+
+  // ---------- Tablas ----------
+  .table {
+    --bs-table-color: var(--d-text);
+    --bs-table-bg: transparent;
+    --bs-table-border-color: var(--d-border);
+    --bs-table-striped-bg: rgba(255, 255, 255, 0.025);
+    --bs-table-hover-bg: var(--d-hover);
+    color: var(--d-text);
+
+    td, th {
+      border-color: var(--d-border);
+    }
+  }
+
+  // ---------- Modales y menús desplegables ----------
+  .modal-content,
+  .dropdown-menu {
+    background: var(--d-surface);
+    border-color: var(--d-border);
+    color: var(--d-text);
+  }
+
+  .modal-header,
+  .modal-footer {
+    border-color: var(--d-border);
+  }
+
+  .modal-header .btn-close {
+    filter: invert(1) grayscale(1) brightness(1.6);
+  }
+
+  .modal-backdrop {
+    --bs-backdrop-bg: #000;
+    --bs-backdrop-opacity: 0.65;
+  }
+
+  .dropdown-item {
+    color: var(--d-text);
+
+    &:hover,
+    &:focus {
+      background: var(--d-hover);
+      color: var(--d-heading);
+    }
+  }
+
+  // ---------- Miga de pan, paginación, botones ----------
+  .breadcrumb-wrapper .breadcrumb .breadcrumb-item,
+  .breadcrumb-item {
+    a { color: var(--d-primary); }
+    &.active { color: var(--d-muted); }
+  }
+
+  .page-link {
+    background: var(--d-surface-2);
+    border-color: var(--d-border);
+    color: var(--d-text);
+
+    &:hover { background: var(--d-hover); }
+  }
+
+  .light-btn,
+  .main-btn.light-btn {
+    background: var(--d-surface-2);
+    color: var(--d-text);
+  }
+
+  // ---------- Avisos: tonos oscuros y suaves ----------
+  .alert {
+    &.alert-warning {
+      --bs-alert-bg: rgba(245, 158, 11, 0.13);
+      --bs-alert-border-color: rgba(245, 158, 11, 0.32);
+      --bs-alert-color: #f3d58a;
+      --bs-alert-link-color: #ffe3a1;
+    }
+
+    &.alert-danger {
+      --bs-alert-bg: rgba(248, 113, 113, 0.13);
+      --bs-alert-border-color: rgba(248, 113, 113, 0.32);
+      --bs-alert-color: #f7b4b4;
+      --bs-alert-link-color: #ffc9c9;
+    }
+
+    &.alert-success {
+      --bs-alert-bg: rgba(52, 211, 153, 0.13);
+      --bs-alert-border-color: rgba(52, 211, 153, 0.3);
+      --bs-alert-color: #86e3bd;
+      --bs-alert-link-color: #a7f0d0;
+    }
+
+    &.alert-info {
+      --bs-alert-bg: rgba(91, 123, 255, 0.14);
+      --bs-alert-border-color: rgba(91, 123, 255, 0.34);
+      --bs-alert-color: #b3c3ff;
+      --bs-alert-link-color: #cdd8ff;
+    }
+
+    &.alert-light,
+    &.alert-secondary {
+      --bs-alert-bg: rgba(255, 255, 255, 0.05);
+      --bs-alert-border-color: var(--d-border);
+      --bs-alert-color: var(--d-text);
+      --bs-alert-link-color: var(--d-heading);
+    }
+  }
+
+  // ---------- Pantalla de login ----------
+  app-login {
+    background-color: var(--d-bg);
+  }
+
+  .auth-row,
+  .signin-wrapper {
+    background: var(--d-surface);
+  }
+
+  .auth-cover-wrapper.bg-primary-100 {
+    background: linear-gradient(160deg, #111936 0%, #0d1224 100%);
+  }
+
+  .auth-cover-wrapper .cover-image img,
+  .auth-cover-wrapper .shape-image img {
+    filter: brightness(0.68) saturate(1.05);
+  }
+
+  .signin-wrapper {
+    h6, .form-wrapper h6 { color: var(--d-heading); }
+    p, .singin-option, .form-check-label, .checkbox-style label { color: var(--d-muted); }
+    a { color: var(--d-primary); }
+  }
+
+  .checkbox-style input[type='checkbox'] {
+    background-color: var(--d-surface-2) !important;
+    border-color: #3a4468 !important;
+
+    &:checked {
+      background-color: var(--d-primary) !important;
+      border-color: var(--d-primary) !important;
+    }
+  }
+}

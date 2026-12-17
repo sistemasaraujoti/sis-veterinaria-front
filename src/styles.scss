@@ -1,0 +1,321 @@
+@use 'styles-dark';
+
+/* Estilos globales */
+
+html,
+body {
+  height: 100%;
+}
+
+/* Impresión de la boleta (popup "Imprimir" de Estado SUNAT): solo se ve el papel de .zona-impresion. */
+@media print {
+  body.imprimiendo * {
+    visibility: hidden;
+  }
+
+  body.imprimiendo .zona-impresion,
+  body.imprimiendo .zona-impresion * {
+    visibility: visible;
+  }
+
+  body.imprimiendo .zona-impresion {
+    left: 0;
+    margin: 0;
+    position: absolute;
+    top: 0;
+  }
+
+  body.imprimiendo .zona-impresion .papel {
+    border: 0;
+    box-shadow: none;
+  }
+
+  body.imprimiendo .zona-impresion .papel.ticket {
+    width: 76mm;
+  }
+
+  body.imprimiendo .zona-impresion .papel.a4 {
+    width: 190mm;
+  }
+
+  @page {
+    margin: 6mm;
+  }
+}
+
+// Avisos (.alert): fondos claros y suaves en toda la app, también con el tema oscuro del navegador
+.alert {
+  &.alert-warning {
+    --bs-alert-bg: #fff8e1;
+    --bs-alert-border-color: #ffe9a8;
+    --bs-alert-color: #7a5b00;
+    --bs-alert-link-color: #5c4400;
+  }
+
+  &.alert-danger {
+    --bs-alert-bg: #fdecec;
+    --bs-alert-border-color: #f5c6cb;
+    --bs-alert-color: #842029;
+    --bs-alert-link-color: #6a1a21;
+  }
+
+  &.alert-success {
+    --bs-alert-bg: #e9f7ef;
+    --bs-alert-border-color: #bfe5cf;
+    --bs-alert-color: #146c43;
+    --bs-alert-link-color: #0f5132;
+  }
+
+  &.alert-info {
+    --bs-alert-bg: #e8f4fd;
+    --bs-alert-border-color: #bcdcf5;
+    --bs-alert-color: #0b5394;
+    --bs-alert-link-color: #084272;
+  }
+
+  &.alert-light,
+  &.alert-secondary {
+    --bs-alert-bg: #f4f6f9;
+    --bs-alert-border-color: #e3e7ed;
+    --bs-alert-color: #4a5568;
+    --bs-alert-link-color: #2d3748;
+  }
+}
+
+// Botón "Seleccionar archivo" de los campos de archivo: usa el azul principal de la web
+// (claro: #365cf5; oscuro: --d-primary) en lugar del gris del navegador.
+// Se repite para el estado hover porque Bootstrap lo pinta de blanco y el texto desaparecía.
+input[type='file']::file-selector-button,
+input[type='file']:hover::file-selector-button,
+input[type='file'].form-control::file-selector-button,
+input[type='file'].form-control:hover:not(:disabled):not([readonly])::file-selector-button {
+  background: var(--d-primary, #365cf5);
+  border: 0;
+  border-radius: 4px;
+  color: #fff;
+  cursor: pointer;
+  font-weight: 600;
+  margin-right: 12px;
+  padding: 8px 16px;
+}
+
+/* =====================================================================
+   Pantallas bajas (laptops 1366x768, ventanas chicas): popups compactos.
+   Solo actua cuando el alto de la ventana es de 800px o menos; en monitores
+   grandes no cambia nada. Se usa !important porque los estilos propios de
+   cada componente (con atributo _ngcontent) tienen mayor especificidad.
+   ===================================================================== */
+@media (max-height: 800px) {
+  // Menos margen alrededor del popup y altura maxima = la ventana (aunque el dialogo no sea "scrollable")
+  .modal-dialog {
+    --bs-modal-margin: 0.4rem;
+  }
+
+  .modal-dialog:not(.modal-dialog-scrollable) .modal-content {
+    max-height: calc(100vh - 0.8rem);
+    overflow: hidden;
+  }
+
+  .modal-dialog:not(.modal-dialog-scrollable) .modal-body {
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  // Cabecera, cuerpo y pie mas delgados (el pie con los botones queda siempre a la vista)
+  .modal-header {
+    padding: 10px 20px !important;
+  }
+
+  .modal-footer {
+    padding: 10px 20px !important;
+  }
+
+  .modal-body {
+    padding: 14px 20px 4px !important;
+  }
+
+  .modal-title {
+    font-size: 16px;
+  }
+
+  // Campos: menos alto y menos aire entre ellos
+  .modal-content .input-style-1,
+  .modal-content .select-style-1 {
+    margin-bottom: 10px !important;
+  }
+
+  .modal-content .input-style-1 label,
+  .modal-content .select-style-1 label {
+    font-size: 13px;
+    margin-bottom: 4px !important;
+  }
+
+  .modal-content .input-style-1 input,
+  .modal-content .input-style-1 textarea {
+    padding: 8px 12px !important;
+  }
+
+  .modal-content .select-style-1 .select-position select {
+    padding: 8px 36px 8px 12px !important;
+  }
+
+  .modal-content .form-control,
+  .modal-content .form-select {
+    padding-bottom: 6px;
+    padding-top: 6px;
+  }
+
+  // Paneles del formulario de articulo
+  .modal-content .panel {
+    padding: 10px 14px 0 !important;
+  }
+
+  .modal-content .panel-titulo {
+    margin-bottom: 10px !important;
+    padding-bottom: 6px !important;
+  }
+
+  .modal-content .btn-agregar {
+    margin-bottom: 10px !important;
+  }
+
+  .modal-content .mb-3 {
+    margin-bottom: 0.6rem !important;
+  }
+
+  .modal-content .main-btn {
+    padding: 8px 18px;
+  }
+}
+
+/* =====================================================================
+   Pantallas bajas: toda la aplicacion (laptop 1366x768).
+   Igual que el bloque de los popups: solo actua con 800px de alto o menos.
+   Reduce menu lateral, cabecera, titulos, tarjetas, tablas y botones para
+   que quepa mas informacion sin usar tanto el scroll.
+   ===================================================================== */
+@media (max-height: 800px) {
+  // Cabecera
+  .header {
+    padding: 10px 0;
+  }
+
+  // Contenido: menos margen lateral, inferior y entre bloques
+  .main-wrapper {
+    padding-bottom: 60px;
+  }
+
+  .main-wrapper .container-fluid {
+    padding-left: 22px;
+    padding-right: 22px;
+  }
+
+  .title-wrapper.pt-30 {
+    padding-top: 14px !important;
+  }
+
+  .title-wrapper .breadcrumb-wrapper,
+  .title-wrapper .title {
+    margin-bottom: 12px;
+  }
+
+  .mb-30 {
+    margin-bottom: 14px !important;
+  }
+
+  .mb-20 {
+    margin-bottom: 12px !important;
+  }
+
+  .mb-15 {
+    margin-bottom: 10px !important;
+  }
+
+  .mt-30 {
+    margin-top: 14px !important;
+  }
+
+  .mt-20 {
+    margin-top: 12px !important;
+  }
+
+  .card-style {
+    padding: 14px 18px !important;
+  }
+
+  .main-wrapper .footer {
+    padding: 12px 0;
+  }
+
+  // Botones grandes de la plantilla (Nuevo, Consultar, Guardar Venta...)
+  .main-btn {
+    font-size: 13px;
+    line-height: 20px;
+    padding: 9px 22px;
+  }
+
+  .main-btn.btn-sm,
+  .main-btn.btn-sm.btn-hover {
+    padding: 6px 14px;
+  }
+
+  // Tablas: filas mas bajas
+  .excel-table th,
+  .excel-table td {
+    padding: 8px 6px !important;
+  }
+
+  .excel-table th h6 {
+    font-size: 12.5px;
+  }
+
+  // Campos de formulario fuera de popups (filtros, buscadores, fechas)
+  .input-style-1 input,
+  .input-style-1 textarea {
+    padding: 9px 14px;
+  }
+
+  .input-style-1,
+  .select-style-1 {
+    margin-bottom: 14px;
+  }
+
+  .select-style-1 .select-position select {
+    padding: 9px 36px 9px 14px;
+  }
+}
+
+// Menu lateral mas angosto y compacto: solo en ventanas anchas (>= 1200px), donde el menu esta fijo.
+// (Por debajo de 1200px el menu es un panel que se oculta y no se toca su ancho.)
+@media (max-height: 800px) and (min-width: 1200px) {
+  .sidebar-nav-wrapper {
+    padding: 10px 0;
+    width: 225px;
+  }
+
+  .main-wrapper {
+    margin-left: 225px;
+  }
+
+  .main-wrapper.active {
+    margin-left: 0;
+  }
+
+  .sidebar-nav-wrapper .navbar-logo {
+    margin-bottom: 12px;
+    margin-top: 4px;
+  }
+
+  .sidebar-nav-wrapper .sidebar-nav ul .nav-item a {
+    font-size: 13px;
+    padding: 5px 20px;
+  }
+
+  .sidebar-nav-wrapper .sidebar-nav ul .nav-item.nav-item-has-children ul li {
+    margin-bottom: 7px;
+  }
+
+  .sidebar-nav-wrapper .sidebar-nav ul .nav-item.nav-item-has-children ul li a {
+    font-size: 13px;
+  }
+}
