@@ -1,0 +1,572 @@
+// ---------- cabecera de la tarjeta ----------
+.contador {
+  background: var(--c-tint, var(--c-tint, #eef3ff));
+  border-radius: 20px;
+  color: var(--c-primary, var(--c-primary, #365cf5));
+  font-size: 13px;
+  font-weight: 600;
+  padding: 4px 12px;
+}
+
+// ---------- buscador de producto ----------
+.buscar-producto {
+  margin-bottom: 20px;
+
+  > label {
+    color: var(--c-heading, var(--c-heading, #1a2142));
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .caja {
+    display: flex;
+    gap: 10px;
+    position: relative;
+  }
+
+  .campo {
+    flex: 1;
+    position: relative;
+
+    .mdi-magnify {
+      color: var(--c-muted, var(--c-muted, #8a94a6));
+      font-size: 20px;
+      left: 12px;
+      pointer-events: none;
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    input {
+      background: var(--c-surface, var(--c-surface, #fff));
+      border: 1px solid var(--c-border, var(--c-border, #dfe3ea));
+      border-radius: 6px;
+      height: 46px;
+      padding: 0 14px 0 42px;
+      width: 100%;
+
+      &:focus {
+        border-color: #365cf5;
+        box-shadow: 0 0 0 3px rgba(54, 92, 245, 0.12);
+        outline: none;
+      }
+    }
+  }
+
+  .boton-buscar {
+    height: 46px;
+    padding: 0 26px;
+  }
+}
+
+// Lista desplegable (productos y clientes)
+.resultados {
+  background: var(--c-surface, var(--c-surface, #fff));
+  border: 1px solid var(--c-border, var(--c-border, #dfe3ea));
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(26, 33, 66, 0.14);
+  left: 0;
+  max-height: 340px;
+  overflow-y: auto;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 30;
+
+  .resultado {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--c-border, var(--c-border, #f0f2f6));
+    cursor: pointer;
+    display: flex;
+    gap: 12px;
+    padding: 10px 14px;
+    text-align: left;
+    width: 100%;
+
+    &:last-child {
+      border-bottom: 0;
+    }
+
+    &:hover {
+      background: var(--c-tint, var(--c-tint, #eef3ff));
+    }
+
+    .codigo {
+      background: var(--c-tint, var(--c-tint, #eef3ff));
+      border-radius: 6px;
+      color: var(--c-primary, var(--c-primary, #365cf5));
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 8px;
+    }
+
+    .detalle {
+      flex: 1;
+      min-width: 0;
+
+      strong {
+        color: var(--c-heading, var(--c-heading, #1a2142));
+        display: block;
+        font-size: 14px;
+      }
+
+      small {
+        color: var(--c-muted, var(--c-muted, #8a94a6));
+        font-size: 12px;
+      }
+    }
+
+    .stock {
+      color: #219653;
+      font-size: 12px;
+      font-weight: 600;
+
+      &.sin-stock {
+        color: var(--c-bad, #d50100);
+      }
+    }
+
+    .precio {
+      color: var(--c-heading, var(--c-heading, #1a2142));
+      font-weight: 600;
+      min-width: 70px;
+      text-align: right;
+    }
+  }
+
+  .sin-resultados {
+    color: var(--c-muted, var(--c-muted, #8a94a6));
+    padding: 14px;
+    text-align: center;
+  }
+}
+
+// ---------- carrito ----------
+.carrito {
+  border: 1px solid var(--c-border, #e6e9f0);
+  border-radius: 8px;
+  max-height: 430px;
+  overflow-y: auto;
+}
+
+.excel-table {
+  border-collapse: collapse;
+  font-size: 13px;
+  width: 100%;
+
+  th,
+  td {
+    border: 1px solid var(--c-border, #e3e7ee);
+    border-left: none;
+    border-right: none;
+    padding: 10px 8px;
+    white-space: nowrap;
+  }
+
+  th {
+    background: #365cf5;
+    position: sticky;
+    text-align: center;
+    top: 0;
+    vertical-align: middle;
+    z-index: 2;
+
+    h6 {
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      margin: 0;
+    }
+  }
+
+  td {
+    background: var(--c-surface, var(--c-surface, #fff));
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  td.izquierda {
+    text-align: left;
+    white-space: normal;
+  }
+
+  td.importe {
+    color: var(--c-heading, var(--c-heading, #1a2142));
+    font-weight: 700;
+  }
+
+  tbody tr:hover td {
+    background: var(--c-surface-2, #f6f8ff);
+  }
+
+  tbody tr.fila-vacia:hover td {
+    background: var(--c-surface, var(--c-surface, #fff));
+  }
+
+  .action button {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 17px;
+    line-height: 1;
+    padding: 0 4px;
+
+    &:hover {
+      opacity: 0.7;
+    }
+  }
+}
+
+.chip-talla {
+  background: var(--c-tint, var(--c-tint, #eef3ff));
+  border-radius: 12px;
+  color: var(--c-primary, var(--c-primary, #365cf5));
+  font-weight: 600;
+  padding: 3px 10px;
+}
+
+// Cantidad con botones − / +
+.cantidad {
+  align-items: center;
+  display: inline-flex;
+  gap: 4px;
+
+  button {
+    align-items: center;
+    background: var(--c-surface-3, #f1f3f9);
+    border: 0;
+    border-radius: 6px;
+    color: var(--c-primary, var(--c-primary, #365cf5));
+    cursor: pointer;
+    display: inline-flex;
+    height: 28px;
+    justify-content: center;
+    width: 28px;
+
+    &:hover:not(:disabled) {
+      background: var(--c-tint-2, #dfe6ff);
+    }
+
+    &:disabled {
+      color: #b8bfce;
+      cursor: not-allowed;
+    }
+  }
+
+  input {
+    border: 1px solid var(--c-border, var(--c-border, #dfe3ea));
+    border-radius: 6px;
+    height: 28px;
+    text-align: center;
+    width: 52px;
+  }
+}
+
+.precio-input {
+  border: 1px solid var(--c-border, var(--c-border, #dfe3ea));
+  border-radius: 6px;
+  height: 30px;
+  padding: 0 6px;
+  text-align: right;
+  width: 82px;
+
+  &.invalido {
+    border-color: #d50100;
+  }
+}
+
+.cantidad input:focus,
+.precio-input:focus {
+  border-color: #365cf5;
+  outline: none;
+}
+
+// Carrito vacío
+.carrito-vacio {
+  align-items: center;
+  color: var(--c-muted, var(--c-muted, #8a94a6));
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 46px 0;
+  white-space: normal;
+
+  .mdi {
+    color: #c3ccf5;
+    font-size: 54px;
+    line-height: 1;
+  }
+
+  strong {
+    color: var(--c-text, var(--c-text, #5d657b));
+  }
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 24px;
+}
+
+// ---------- panel derecho ----------
+.panel-venta {
+  padding-top: 0;
+  position: sticky;
+  top: 90px;
+}
+
+.banner-total {
+  background: linear-gradient(135deg, #365cf5 0%, #6f8bff 100%);
+  border-radius: 10px;
+  color: #fff;
+  margin: 0 -10px;
+  padding: 16px 14px;
+  text-align: center;
+  transform: translateY(-14px);
+
+  small {
+    letter-spacing: 1px;
+    opacity: 0.85;
+  }
+
+  .monto {
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+}
+
+.input-style-1,
+.select-style-1 {
+  margin-bottom: 12px;
+}
+
+// Panel compacto: etiquetas, campos y letras más pequeños
+.panel-venta {
+  .input-style-1 label,
+  .select-style-1 label {
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
+
+  .input-style-1 input,
+  .select-style-1 select {
+    font-size: 13px;
+    height: 34px;
+    padding: 0 10px;
+  }
+
+  .select-style-1 select {
+    padding-right: 26px;
+  }
+
+  .row {
+    --bs-gutter-x: 0.6rem;
+  }
+
+  app-campo-fecha {
+    display: block;
+  }
+
+  // Campo de fecha (componente compartido): mismo alto y ancho completo
+  ::ng-deep app-campo-fecha {
+    .campo {
+      width: 100%;
+    }
+
+    input[type='text'] {
+      font-size: 13px;
+      height: 34px;
+    }
+
+    .calendario {
+      font-size: 16px;
+      height: 34px;
+    }
+  }
+}
+
+.input-style-1 input[readonly] {
+  background: var(--c-surface-3, #eef0f5);
+  color: var(--c-heading, var(--c-heading, #1a2142));
+  cursor: default;
+  font-weight: 600;
+}
+
+.select-style-1 .select-position select {
+  border-radius: 4px;
+}
+
+// Cliente
+.cliente {
+  .campo-cliente {
+    position: relative;
+
+    input {
+      padding-right: 38px;
+    }
+
+    input.invalido {
+      border-color: #d50100;
+    }
+  }
+
+  .quitar-cliente {
+    background: transparent;
+    border: 0;
+    color: var(--c-muted, var(--c-muted, #8a94a6));
+    cursor: pointer;
+    font-size: 18px;
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+
+    &:hover {
+      color: var(--c-bad, #d50100);
+    }
+  }
+
+  .ayuda {
+    color: var(--c-muted, var(--c-muted, #8a94a6));
+    display: block;
+    margin-top: 4px;
+  }
+}
+
+// Totales
+.totales {
+  border-top: 2px dashed var(--c-border, var(--c-border, #dfe3ea));
+  margin-top: 6px;
+  padding-top: 14px;
+
+  .linea {
+    align-items: center;
+    display: flex;
+    font-size: 14px;
+    justify-content: space-between;
+    padding: 4px 0;
+
+    span {
+      color: var(--c-text, var(--c-text, #5d657b));
+      font-weight: 600;
+    }
+
+    &.total strong {
+      color: var(--c-heading, var(--c-heading, #1a2142));
+      font-size: 20px;
+    }
+
+    &.vuelto strong {
+      color: #219653;
+      font-size: 18px;
+    }
+
+    &.falta strong {
+      color: var(--c-bad, #d50100);
+      font-size: 18px;
+    }
+  }
+}
+
+// Popup de confirmación (look de los otros modales)
+.modal-content {
+  border: 0;
+  border-radius: 10px;
+}
+
+.modal-footer {
+  border-color: var(--c-border, var(--c-border, #efefef));
+  gap: 10px;
+  padding: 20px 30px;
+
+  > * {
+    margin: 0;
+  }
+}
+
+// ---------- version normal (monitor grande): lo "compacto" no se ve ----------
+.comprobante-compacto,
+.aviso-linea .txt-corto {
+  display: none;
+}
+
+// ---------- pantallas bajas (laptop 1366x768): panel derecho mas corto y sin textos cortados ----------
+// Mismo disparador que el resto de ajustes de styles.scss: alto de ventana <= 800px.
+@media (max-height: 800px) {
+  // Documento y Tipo pago a ancho completo: el texto ya no se corta
+  .panel-venta .col-completa {
+    flex: 0 0 100% !important;
+    max-width: 100%;
+    width: 100% !important;
+  }
+
+  // Total: una banda baja (TOTAL A PAGAR + monto a la izquierda, unidades a la derecha)
+  .banner-total {
+    align-items: center;
+    column-gap: 10px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    padding: 8px 14px;
+    text-align: left;
+
+    small:first-child {
+      grid-column: 1;
+      grid-row: 1;
+      letter-spacing: 0.5px;
+    }
+
+    .monto {
+      font-size: 26px;
+      grid-column: 1;
+      grid-row: 2;
+      line-height: 1.1;
+    }
+
+    small:last-child {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+    }
+  }
+
+  // Serie + N° en una sola linea "B001 - 00000001"; la fecha va en su propia fila
+  .bloque-comprobante {
+    display: block;
+  }
+
+  .fila-serie {
+    display: none;
+  }
+
+  .comprobante-compacto {
+    display: block;
+  }
+
+  // Avisos de una linea (el detalle completo, al pasar el mouse)
+  .aviso-linea {
+    font-size: 12px;
+    margin-bottom: 8px;
+    padding: 5px 9px !important;
+
+    .txt-largo {
+      display: none;
+    }
+
+    .txt-corto {
+      display: inline;
+    }
+
+    &:not(.aviso-grave) {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+}

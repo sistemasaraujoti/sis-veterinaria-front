@@ -1,0 +1,246 @@
+// Ícono de refrescar: gira mientras se carga
+.girando {
+  animation: girar 0.8s linear infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// Estado de la caja
+.estado {
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 12px;
+
+  &.abierta {
+    background: var(--c-ok-bg, var(--c-ok-bg, #e3f6e8));
+    color: var(--c-ok, var(--c-ok, #15803d));
+  }
+
+  &.cerrada {
+    background: var(--c-surface-3, var(--c-surface-3, #e9ecf1));
+    color: var(--c-text, var(--c-text, #5d657b));
+  }
+}
+
+.cerrar-aviso {
+  background: transparent;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+}
+
+// Totales del día
+.kpis {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  margin-bottom: 24px;
+
+  .kpi {
+    align-items: flex-start;
+    background: var(--c-surface, var(--c-surface, #fff));
+    border: 1px solid var(--c-border, var(--c-border, #dfe3ea));
+    border-left: 4px solid #365cf5;
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 14px;
+
+    .n {
+      color: var(--c-heading, var(--c-heading, #1a2142));
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .t {
+      color: var(--c-text, var(--c-text, #5d657b));
+      font-size: 12px;
+    }
+
+    &.ingreso {
+      border-left-color: #219653;
+    }
+
+    &.egreso {
+      border-left-color: #d50100;
+    }
+
+    &.devolucion {
+      border-left-color: #f59e0b;
+    }
+
+    &.destacado {
+      background: var(--c-tint, var(--c-tint, #eef3ff));
+      border-color: #365cf5;
+
+      .n {
+        color: var(--c-primary, var(--c-primary, #365cf5));
+      }
+    }
+  }
+}
+
+.subtitulo {
+  margin-bottom: 8px;
+}
+
+// Tabla: mismo diseño que Estado SUNAT y Entradas/Salidas
+.excel-table {
+  border-collapse: collapse;
+  font-size: 13px;
+  width: 100%;
+
+  th,
+  td {
+    border: 1px solid var(--c-border, var(--c-border, #c9d1de));
+    border-left: none;
+    border-right: none;
+    padding: 10px 8px;
+  }
+
+  th {
+    background: #365cf5;
+    text-align: center;
+    vertical-align: middle;
+    white-space: nowrap;
+
+    h6 {
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      margin: 0;
+    }
+  }
+
+  td {
+    background: var(--c-surface, var(--c-surface, #fff));
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  td.izquierda {
+    text-align: left;
+  }
+
+  td.derecha {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  td.ing {
+    color: var(--c-ok, var(--c-ok, #15803d));
+    font-weight: 600;
+  }
+
+  td.egr {
+    color: var(--c-bad, var(--c-bad, #b91c1c));
+    font-weight: 600;
+  }
+
+  tr.total td {
+    background: var(--c-surface-2, var(--c-surface-2, #f8fafc));
+    font-weight: 700;
+  }
+
+  // Movimiento anulado: tachado y en gris
+  tr.anulado td {
+    color: var(--c-muted, var(--c-muted, #8a94a6));
+
+    &.derecha {
+      text-decoration: line-through;
+    }
+  }
+
+  .chip-anul {
+    background: var(--c-surface-3, var(--c-surface-3, #e9ecf1));
+    border-radius: 30px;
+    color: var(--c-text, var(--c-text, #5d657b));
+    font-size: 11px;
+    font-weight: 600;
+    margin-left: 6px;
+    padding: 2px 8px;
+  }
+
+  .action {
+    button {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      font-size: 18px;
+      line-height: 1;
+      padding: 0 4px;
+
+      &:hover {
+        opacity: 0.7;
+      }
+    }
+  }
+}
+
+.nota {
+  color: var(--c-muted, var(--c-muted, #8a94a6));
+  font-size: 12px;
+  margin-top: 10px;
+}
+
+// Popups (look de los otros modales)
+.modal-content {
+  border: 0;
+  border-radius: 10px;
+}
+
+.modal-footer {
+  border-color: var(--c-border, var(--c-border, #efefef));
+  gap: 10px;
+  padding: 20px 30px;
+
+  > * {
+    margin: 0;
+  }
+}
+
+// Cuadre del cierre
+.cuadre {
+  background: var(--c-surface-2, var(--c-surface-2, #f8fafc));
+  border: 1px solid var(--c-border, var(--c-border, #dfe3ea));
+  border-radius: 6px;
+  display: grid;
+  font-size: 13px;
+  gap: 4px 10px;
+  grid-template-columns: 1fr auto;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+
+  dt {
+    color: var(--c-text, var(--c-text, #5d657b));
+    font-weight: 400;
+  }
+
+  dd {
+    font-variant-numeric: tabular-nums;
+    margin: 0;
+    text-align: right;
+  }
+
+  .fuerte {
+    border-top: 1px solid var(--c-border, var(--c-border, #dfe3ea));
+    color: var(--c-heading, var(--c-heading, #1a2142));
+    font-weight: 700;
+    padding-top: 6px;
+  }
+}
+
+// Datos de la caja abierta (apertura, usuario, sencillo): texto oscuro para que se lea bien
+.datos-caja {
+  color: var(--c-bad, #d92d20);
+  font-size: 14px;
+  font-weight: 600;
+}

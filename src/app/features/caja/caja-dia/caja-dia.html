@@ -1,0 +1,404 @@
+<!-- ========== title-wrapper start ========== -->
+<div class="title-wrapper pt-30">
+  <div class="row align-items-center">
+    <div class="col-md-6">
+      <div class="title">
+        <h2></h2>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="breadcrumb-wrapper">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+              <a routerLink="/app/dashboard">Dashboard</a>
+            </li>
+            <li class="breadcrumb-item">Caja</li>
+            <li class="breadcrumb-item active" aria-current="page">Caja del día</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ========== title-wrapper end ========== -->
+
+<div class="row">
+  <div class="col-12">
+    <div class="card-style mb-30">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-15">
+        <div class="d-flex align-items-center gap-3 flex-wrap">
+          <h6 class="mb-0">Caja del día</h6>
+          @if (caja(); as c) {
+            @if (c.abierta && resumen(); as r) {
+              <span class="estado abierta">Abierta</span>
+              <span class="datos-caja">Desde {{ fechaHora(r.fechaApertura) }} · abrió {{ r.usuarioApertura }} · sencillo inicial S/ {{ r.montoInicial | number: '1.2-2' }}</span>
+            } @else {
+              <span class="estado cerrada">Cerrada</span>
+              @if (ultimoCierre(); as u) {
+                <span class="nota m-0">
+                  Último cierre: {{ fechaHora(u.fechaCierre) }} · diferencia S/ {{ (u.diferencia ?? 0) | number: '1.2-2' }}
+                </span>
+              }
+            }
+          }
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <button
+            type="button"
+            class="main-btn primary-btn-outline square-btn btn-hover d-flex align-items-center justify-content-center p-0"
+            style="width: 38px; height: 38px"
+            title="Actualizar"
+            [disabled]="cargando()"
+            (click)="refrescar()"
+          >
+            <span class="mdi mdi-refresh fs-5" [class.girando]="cargando()"></span>
+          </button>
+          @if (caja(); as c) {
+            @if (c.abierta) {
+              <button type="button" class="main-btn danger-btn-outline btn-hover btn-sm" (click)="pedirCierre()">Cerrar caja</button>
+            } @else {
+              <button type="button" class="main-btn primary-btn btn-hover btn-sm" (click)="pedirApertura()">Abrir caja</button>
+            }
+          }
+        </div>
+      </div>
+      <hr class="mt-0" />
+
+      @if (error()) {
+        <div class="alert alert-danger py-2 mb-0" role="alert">{{ error() }}</div>
+      }
+
+      @if (mensajeOk()) {
+        <div class="alert alert-success py-2 d-flex justify-content-between align-items-center" role="status">
+          <span>{{ mensajeOk() }}</span>
+          <button type="button" class="cerrar-aviso" title="Cerrar" (click)="mensajeOk.set('')"><i class="mdi mdi-close"></i></button>
+        </div>
+      }
+
+      @if (cajaVencida(); as fecha) {
+        <div class="alert alert-danger py-2 d-flex justify-content-between align-items-center flex-wrap gap-2" role="alert">
+          <span><strong>Se olvidó cerrar la caja del {{ fecha }}.</strong> Ciérrela y abra la caja de hoy.</span>
+          <button type="button" class="main-btn danger-btn-outline btn-hover btn-sm" (click)="pedirCierre()">Cerrar caja</button>
+        </div>
+      }
+
+      @if (caja(); as c) {
+        @if (!c.abierta) {
+          <div class="alert alert-warning py-2" role="status">
+            No hay una caja abierta. Puede vender igual, pero esas ventas no entrarán a ningún cierre.
+          </div>
+          <p class="nota">Abra la caja con el sencillo inicial para empezar a ver el resumen del día.</p>
+        } @else if (resumen(); as r) {
+          <!-- totales -->
+          <div class="kpis">
+            <div class="kpi">
+              <span class="n">S/ {{ r.totalVentas | number: '1.2-2' }}</span>
+              <span class="t">Ventas del día ({{ r.cantidadVentas }})</span>
+            </div>
+            <div class="kpi">
+              <span class="n">S/ {{ r.ventasEfectivo | number: '1.2-2' }}</span>
+              <span class="t">Ventas en efectivo</span>
+            </div>
+            <div class="kpi ingreso">
+              <span class="n">+ S/ {{ r.ingresos | number: '1.2-2' }}</span>
+              <span class="t">Ingresos en efectivo</span>
+            </div>
+            <div class="kpi egreso">
+              <span class="n">- S/ {{ r.egresos | number: '1.2-2' }}</span>
+              <span class="t">Egresos en efectivo</span>
+            </div>
+            @if (r.ingresosDigital > 0 || r.egresosDigital > 0) {
+              <div class="kpi">
+                <span class="n">+ {{ r.ingresosDigital | number: '1.2-2' }} / - {{ r.egresosDigital | number: '1.2-2' }}</span>
+                <span class="t">Ingresos / egresos digitales (no afectan el cajón)</span>
+              </div>
+            }
+            @if (r.devolucionesCantidad > 0) {
+              <div class="kpi devolucion">
+                <span class="n">- S/ {{ r.devolucionesMonto | number: '1.2-2' }}</span>
+                <span class="t">Devoluciones por anulación ({{ r.devolucionesCantidad }})</span>
+              </div>
+            }
+            <div class="kpi destacado">
+              <span class="n">S/ {{ r.efectivoEsperado | number: '1.2-2' }}</span>
+              <span class="t">Efectivo que debe haber en el cajón</span>
+            </div>
+          </div>
+
+          <div class="row">
+            <!-- ventas por medio de pago -->
+            <div class="col-xl-6">
+              <h6 class="subtitulo">Ventas, ingresos y egresos por medio de pago</h6>
+              <div class="table-wrapper table-responsive">
+                <table class="excel-table">
+                  <thead>
+                    <tr>
+                      <th><h6>Medio</h6></th>
+                      <th><h6>Ventas</h6></th>
+                      <th><h6>Total S/</h6></th>
+                      <th><h6>Ingresos S/</h6></th>
+                      <th><h6>Egresos S/</h6></th>
+                      <th><h6>Neto S/</h6></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (m of c.ventasPorMedio; track m.codTipoPago) {
+                      <tr>
+                        <td class="izquierda">{{ m.descripcion }}</td>
+                        <td>{{ m.cantidad }}</td>
+                        <td class="derecha">{{ m.total | number: '1.2-2' }}</td>
+                        <td class="derecha ing">{{ m.ingresos | number: '1.2-2' }}</td>
+                        <td class="derecha egr">{{ m.egresos | number: '1.2-2' }}</td>
+                        <td class="derecha neto">{{ neto(m) | number: '1.2-2' }}</td>
+                      </tr>
+                    } @empty {
+                      <tr>
+                        <td colspan="6">Todavía no hay ventas ni movimientos desde que se abrió la caja.</td>
+                      </tr>
+                    }
+                    @if (c.ventasPorMedio.length) {
+                      <tr class="total">
+                        <td class="izquierda">Total</td>
+                        <td>{{ r.cantidadVentas }}</td>
+                        <td class="derecha">{{ r.totalVentas | number: '1.2-2' }}</td>
+                        <td class="derecha">{{ r.ingresos + r.ingresosDigital | number: '1.2-2' }}</td>
+                        <td class="derecha">{{ r.egresos + r.egresosDigital | number: '1.2-2' }}</td>
+                        <td class="derecha">{{ netoTotal(c.ventasPorMedio) | number: '1.2-2' }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+              <p class="nota">Solo el efectivo entra al cuadre del cajón; Yape, Plin, tarjeta y transferencia no.</p>
+              @if (r.cambiosCantidad > 0) {
+                <p class="nota">
+                  Incluye {{ r.cambiosCantidad }} {{ r.cambiosCantidad === 1 ? 'diferencia cobrada' : 'diferencias cobradas' }} por cambio de prenda: S/ {{ r.cambiosMonto | number: '1.2-2' }}.
+                </p>
+              }
+            </div>
+
+            <!-- ingresos y egresos -->
+            <div class="col-xl-6">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="subtitulo mb-0">Ingresos y egresos</h6>
+                <div class="d-flex gap-2">
+                  <button type="button" class="main-btn light-btn btn-hover btn-sm" (click)="pedirMovimiento('I')">+ Ingreso</button>
+                  <button type="button" class="main-btn primary-btn btn-hover btn-sm" (click)="pedirMovimiento('E')">+ Egreso</button>
+                </div>
+              </div>
+              <div class="table-wrapper table-responsive">
+                <table class="excel-table">
+                  <thead>
+                    <tr>
+                      <th><h6>Hora</h6></th>
+                      <th><h6>Concepto</h6></th>
+                      <th><h6>Medio</h6></th>
+                      <th><h6>Monto S/</h6></th>
+                      <th><h6>Opciones</h6></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (m of c.movimientos; track m.idMovimiento) {
+                      <tr [class.anulado]="m.estado === 'A'">
+                        <td>{{ hora(m.fecha) }}</td>
+                        <td class="izquierda">
+                          {{ m.concepto }}
+                          @if (m.estado === 'A') {
+                            <span class="chip-anul">Anulado: {{ m.motivoAnulacion }}</span>
+                          }
+                        </td>
+                        <td>
+                          {{ m.medioDescripcion }}
+                          @if (m.medioCorregido) {
+                            <span class="chip-anul" title="El medio se cambió después de registrarlo">corregido</span>
+                          }
+                        </td>
+                        <td class="derecha" [class.ing]="m.estado === 'E' && m.tipo === 'I'" [class.egr]="m.estado === 'E' && m.tipo === 'E'">
+                          {{ m.tipo === 'I' ? '+' : '-' }} {{ m.monto | number: '1.2-2' }}
+                        </td>
+                        <td>
+                          @if (m.estado === 'E') {
+                            <div class="action d-flex justify-content-center gap-2">
+                              <button type="button" title="Cambiar medio de pago" (click)="pedirCambiarMedio(m)"><i class="mdi mdi-swap-horizontal"></i></button>
+                              <button type="button" class="text-danger" title="Anular movimiento" (click)="pedirAnularMovimiento(m)"><i class="mdi mdi-cancel"></i></button>
+                            </div>
+                          }
+                        </td>
+                      </tr>
+                    } @empty {
+                      <tr>
+                        <td colspan="5">No hay ingresos ni egresos registrados.</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- ventas anuladas del día: devolución de dinero + anulación -->
+          @if (c.devoluciones.length) {
+            <h6 class="subtitulo mt-3">Ventas anuladas (devolución de dinero)</h6>
+            <div class="table-wrapper table-responsive">
+              <table class="excel-table">
+                <thead>
+                  <tr>
+                    <th><h6>Anulada</h6></th>
+                    <th><h6>Comprobante</h6></th>
+                    <th><h6>Cliente</h6></th>
+                    <th><h6>Medio</h6></th>
+                    <th><h6>Motivo</h6></th>
+                    <th><h6>Devuelto S/</h6></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (d of c.devoluciones; track d.idVenta) {
+                    <tr>
+                      <td>{{ hora(d.fechaAnulacion) }}</td>
+                      <td>{{ d.comprobante }}</td>
+                      <td class="izquierda">{{ d.clienteNombre }}</td>
+                      <td>{{ d.descripcion }}</td>
+                      <td class="izquierda">{{ d.motivoAnulacion }}</td>
+                      <td class="derecha egr">- {{ d.total | number: '1.2-2' }}</td>
+                    </tr>
+                  }
+                  <tr class="total">
+                    <td class="izquierda" colspan="5">Total devuelto</td>
+                    <td class="derecha">- {{ r.devolucionesMonto | number: '1.2-2' }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="nota">
+              La venta anulada se resta de las ventas: no suma al efectivo esperado. De lo devuelto, S/ {{ r.devolucionesEfectivo | number: '1.2-2' }} fue en efectivo.
+            </p>
+          }
+        }
+      } @else if (cargando()) {
+        <p class="nota">Cargando caja...</p>
+      }
+    </div>
+  </div>
+</div>
+
+@if (ventana(); as v) {
+  <!-- ventanas de caja: abrir, ingreso/egreso, anular movimiento y cerrar -->
+  <div class="modal fade show d-block" data-bs-theme="light" tabindex="-1" role="dialog" aria-modal="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-body pb-3">
+          @switch (v) {
+            @case ('abrir') {
+              <h5 class="mb-1 text-center">Abrir caja</h5>
+              <p class="small text-center mb-3">Indique el sencillo con el que empieza el día.</p>
+              <label class="form-label small" for="cajaMontoInicial">Monto inicial (S/)</label>
+              <input #mi id="cajaMontoInicial" type="text" inputmode="decimal" class="form-control mb-2" placeholder="0.00" autocomplete="off" [value]="montoInicial()" [disabled]="procesando()" (input)="montoInicial.set(mi.value)" (keydown.enter)="confirmarApertura()" />
+            }
+            @case ('movimiento') {
+              <h5 class="mb-1 text-center">{{ movTipo() === 'I' ? 'Agregar ingreso' : 'Agregar egreso' }}</h5>
+              <p class="small text-center mb-3">
+                Dinero que {{ movTipo() === 'I' ? 'entra' : 'sale' }} y no es una venta.
+                Solo el efectivo {{ movTipo() === 'I' ? 'suma al' : 'resta del' }} cajón.
+              </p>
+              <label class="form-label small" for="cajaMovMedio">Medio de pago</label>
+              <select #mp id="cajaMovMedio" class="form-select mb-2" [disabled]="procesando()" (change)="movMedio.set(mp.value)">
+                @for (t of tiposPago(); track t.codigo) {
+                  <option [value]="t.codigo" [selected]="t.codigo === movMedio()">{{ t.descripcion }}</option>
+                } @empty {
+                  <option [value]="efectivo" selected>EFECTIVO</option>
+                }
+              </select>
+              <label class="form-label small" for="cajaMovMonto">Monto (S/)</label>
+              <input #mm id="cajaMovMonto" type="text" inputmode="decimal" class="form-control mb-2" placeholder="0.00" autocomplete="off" [value]="movMonto()" [disabled]="procesando()" (input)="movMonto.set(mm.value)" />
+              <label class="form-label small" for="cajaMovConcepto">Concepto</label>
+              <input #mc id="cajaMovConcepto" type="text" class="form-control mb-2" [attr.maxlength]="maxConcepto" placeholder="Ej.: almuerzo del personal, flete, pago a proveedor" autocomplete="off" [value]="movConcepto()" [disabled]="procesando()" (input)="movConcepto.set(mc.value)" (keydown.enter)="confirmarMovimiento()" />
+            }
+            @case ('medio') {
+              <h5 class="mb-1 text-center">Cambiar medio de pago</h5>
+              @if (movimientoMedio(); as m) {
+                <p class="small text-center mb-3">
+                  {{ m.tipo === 'I' ? 'Ingreso' : 'Egreso' }} de S/ {{ m.monto | number: '1.2-2' }} · {{ m.concepto }}.
+                  Medio actual: <strong>{{ m.medioDescripcion }}</strong>. Solo se puede corregir mientras la caja sigue abierta;
+                  si pasa de o hacia efectivo, cambia el efectivo esperado.
+                </p>
+              }
+              <label class="form-label small" for="cajaMedioNuevo">Nuevo medio</label>
+              <select #mn id="cajaMedioNuevo" class="form-select mb-2" [disabled]="procesando()" (change)="medioNuevo.set(mn.value)">
+                @for (t of tiposPago(); track t.codigo) {
+                  <option [value]="t.codigo" [selected]="t.codigo === medioNuevo()">{{ t.descripcion }}</option>
+                }
+              </select>
+            }
+            @case ('anular') {
+              <h5 class="mb-1 text-center">Anular movimiento</h5>
+              @if (movimientoAnular(); as m) {
+                <p class="small text-center mb-3">
+                  {{ m.tipo === 'I' ? 'Ingreso' : 'Egreso' }} de S/ {{ m.monto | number: '1.2-2' }} · {{ m.concepto }}.
+                  Solo se puede anular mientras la caja sigue abierta.
+                </p>
+              }
+              <label class="form-label small" for="cajaMotivoAnular">Motivo (obligatorio)</label>
+              <input #ma id="cajaMotivoAnular" type="text" class="form-control mb-2" [attr.maxlength]="maxMotivo" placeholder="Ej.: error de digitación" autocomplete="off" [value]="motivoAnular()" [disabled]="procesando()" (input)="motivoAnular.set(ma.value)" (keydown.enter)="confirmarAnularMovimiento()" />
+            }
+            @case ('cerrar') {
+              <h5 class="mb-1 text-center">Cerrar caja</h5>
+              <p class="small text-center mb-3">Cuente el efectivo del cajón e ingréselo.</p>
+              @if (resumen(); as r) {
+                <dl class="cuadre">
+                  <dt>Sencillo inicial</dt>
+                  <dd>S/ {{ r.montoInicial | number: '1.2-2' }}</dd>
+                  <dt>+ Ventas en efectivo</dt>
+                  <dd>S/ {{ r.ventasEfectivo | number: '1.2-2' }}</dd>
+                  <dt>+ Ingresos en efectivo</dt>
+                  <dd>S/ {{ r.ingresos | number: '1.2-2' }}</dd>
+                  <dt>- Egresos en efectivo</dt>
+                  <dd>S/ {{ r.egresos | number: '1.2-2' }}</dd>
+                  <dt class="fuerte">Efectivo esperado</dt>
+                  <dd class="fuerte">S/ {{ r.efectivoEsperado | number: '1.2-2' }}</dd>
+                </dl>
+              }
+              <label class="form-label small" for="cajaContado">Efectivo contado (S/)</label>
+              <input #ct id="cajaContado" type="text" inputmode="decimal" class="form-control mb-2" placeholder="0.00" autocomplete="off" [value]="contado()" [disabled]="procesando()" (input)="contado.set(ct.value)" />
+              @if (diferencia(); as d) {
+                <div class="alert py-2 small" [class.alert-danger]="d < 0" [class.alert-warning]="d > 0" role="status">
+                  Diferencia: <strong>S/ {{ d | number: '1.2-2' }}</strong> ({{ d < 0 ? 'falta efectivo' : 'sobra efectivo' }})
+                </div>
+              } @else if (diferencia() === 0) {
+                <div class="alert alert-success py-2 small" role="status">El efectivo cuadra.</div>
+              }
+              <label class="form-label small" for="cajaObservacion">
+                Observación @if (diferencia() !== null && diferencia() !== 0) { <span class="text-danger">(obligatoria: hay diferencia)</span> }
+              </label>
+              <textarea #ob id="cajaObservacion" class="form-control mb-2" rows="2" [attr.maxlength]="maxObservacion" placeholder="Ej.: vuelto de más en una venta" [value]="observacion()" [disabled]="procesando()" (input)="observacion.set(ob.value)"></textarea>
+            }
+          }
+          @if (errorVentana()) {
+            <div class="text-danger small">{{ errorVentana() }}</div>
+          }
+        </div>
+        <div class="modal-footer justify-content-center">
+          @switch (v) {
+            @case ('abrir') {
+              <button type="button" class="main-btn primary-btn btn-hover" [disabled]="procesando()" (click)="confirmarApertura()">{{ procesando() ? 'Abriendo...' : 'Abrir caja' }}</button>
+            }
+            @case ('movimiento') {
+              <button type="button" class="main-btn primary-btn btn-hover" [disabled]="procesando()" (click)="confirmarMovimiento()">{{ procesando() ? 'Guardando...' : 'Guardar' }}</button>
+            }
+            @case ('medio') {
+              <button type="button" class="main-btn primary-btn btn-hover" [disabled]="procesando()" (click)="confirmarCambiarMedio()">{{ procesando() ? 'Guardando...' : 'Cambiar medio' }}</button>
+            }
+            @case ('anular') {
+              <button type="button" class="main-btn danger-btn btn-hover" [disabled]="procesando()" (click)="confirmarAnularMovimiento()">{{ procesando() ? 'Anulando...' : 'Sí, anular' }}</button>
+            }
+            @case ('cerrar') {
+              <button type="button" class="main-btn danger-btn btn-hover" [disabled]="procesando()" (click)="confirmarCierre()">{{ procesando() ? 'Cerrando...' : 'Cerrar caja' }}</button>
+            }
+          }
+          <button type="button" class="main-btn light-btn btn-hover" [disabled]="procesando()" (click)="cerrarVentana()">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop fade show"></div>
+}

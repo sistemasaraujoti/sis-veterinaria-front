@@ -1,0 +1,149 @@
+<!-- ========== title-wrapper start ========== -->
+<div class="title-wrapper pt-30">
+  <div class="row align-items-center">
+    <div class="col-md-6">
+      <div class="title">
+        <h2></h2>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="breadcrumb-wrapper">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+              <a routerLink="/app/dashboard">Dashboard</a>
+            </li>
+            <li class="breadcrumb-item">Cliente/Prov</li>
+            <li class="breadcrumb-item active" aria-current="page">Clientes</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ========== title-wrapper end ========== -->
+
+<div class="row">
+  <div class="col-12">
+    <div class="card-style mb-30">
+      <div class="d-flex justify-content-between align-items-center mb-15">
+        <h6 class="mb-0">Registro de Clientes</h6>
+        <button type="button" class="main-btn primary-btn-outline rounded-full btn-hover" (click)="nuevo()">
+          <span class="mdi mdi-plus-thick me-1"></span>
+          Nuevo
+        </button>
+      </div>
+      <hr class="mt-0" />
+
+      @if (mensajeOk()) {
+        <div class="alert alert-success py-2" role="alert">{{ mensajeOk() }}</div>
+      }
+
+      <div class="d-flex align-items-center gap-2">
+        <div class="select-style-1 mb-0" style="width: 90px">
+          <div class="select-position select-sm">
+            <select title="Filas a mostrar" (change)="cambiarFilas($any($event.target).value)">
+              <option value="15">15</option>
+              <option value="30">30</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- buscador: filtra por tipo, documento, cliente, dirección o estado -->
+        <div class="buscador ms-auto">
+          <span class="mdi mdi-magnify"></span>
+          <input
+            type="search"
+            placeholder="Buscar por documento, cliente o dirección"
+            [value]="filtro()"
+            (input)="filtro.set($any($event.target).value)"
+          />
+        </div>
+      </div>
+
+      <div class="table-wrapper table-responsive mt-20">
+        <table class="excel-table">
+          <thead>
+            <tr>
+              <th><h6>Código</h6></th>
+              <th><h6>Tipo</h6></th>
+              <th><h6>Documento</h6></th>
+              <th><h6>Cliente</h6></th>
+              <th><h6>Dirección</h6></th>
+              <th><h6>Estado</h6></th>
+              <th><h6>Opciones</h6></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of visibles(); track c.idCliente) {
+              <tr [class.deshabilitado]="!habilitado(c)">
+                <td>{{ c.codigo }}</td>
+                <td>{{ clienteService.nombreTipo(c.tipoDocumento) }}</td>
+                <td>{{ c.numeroDocumento }}</td>
+                <td class="izquierda">{{ c.nombreCompleto }}</td>
+                <td class="izquierda">{{ c.direccion }}</td>
+                <td>
+                  <span class="status-btn" [class.success-btn]="habilitado(c)" [class.close-btn]="!habilitado(c)">{{ textoEstado(c) }}</span>
+                </td>
+                <td>
+                  @if (!esGenerico(c)) {
+                    <div class="action d-flex justify-content-center gap-2">
+                      <button type="button" class="text-primary" title="Editar" (click)="editar(c)"><i class="lni lni-pencil"></i></button>
+                      @if (habilitado(c)) {
+                        <button type="button" class="text-danger" title="Deshabilitar" (click)="pedirCambioEstado(c)"><i class="lni lni-trash-can"></i></button>
+                      } @else {
+                        <button type="button" class="text-success" title="Habilitar" (click)="pedirCambioEstado(c)"><i class="mdi mdi-check-circle-outline"></i></button>
+                      }
+                    </div>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7">
+                  {{
+                    cargando()
+                      ? 'Cargando clientes...'
+                      : filtro().trim()
+                        ? 'No hay clientes que coincidan con la búsqueda.'
+                        : 'No hay clientes registrados.'
+                  }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-cliente-form [(abierto)]="formAbierto" [cliente]="editando()" (guardado)="guardado()" />
+
+@if (cambiando(); as c) {
+  <!-- confirmación para habilitar / deshabilitar: solo se cierra con Sí o No -->
+  <div class="modal fade show d-block" data-bs-theme="light" tabindex="-1" role="alertdialog" aria-modal="true" aria-labelledby="confirmarEstadoTitulo">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content">
+        <div class="modal-body text-center pb-3">
+          <h5 id="confirmarEstadoTitulo" class="mb-2">{{ habilitado(c) ? 'Deshabilitar cliente' : 'Habilitar cliente' }}</h5>
+          <p class="mb-0">
+            ¿Desea {{ habilitado(c) ? 'deshabilitar' : 'habilitar' }} al cliente <strong>{{ c.nombreCompleto }}</strong>?
+          </p>
+          @if (errorEstado()) {
+            <div class="alert alert-danger py-2 mt-15 mb-0" role="alert">{{ errorEstado() }}</div>
+          }
+        </div>
+        <div class="modal-footer justify-content-center">
+          <button type="button" class="main-btn primary-btn btn-hover" [disabled]="procesandoEstado()" (click)="confirmarCambioEstado()">
+            {{ procesandoEstado() ? 'Procesando...' : 'Sí' }}
+          </button>
+          <button type="button" class="main-btn light-btn btn-hover" [disabled]="procesandoEstado()" (click)="cancelarCambioEstado()">No</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop fade show"></div>
+}

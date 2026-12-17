@@ -1,0 +1,234 @@
+// Ícono de refrescar: gira mientras se carga el listado
+.girando {
+  animation: girar 0.8s linear infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// Serie y número
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  label {
+    color: var(--c-text, var(--c-text, #5d657b));
+    font-size: 13px;
+    font-weight: 600;
+    margin: 0;
+  }
+
+  input {
+    background: var(--c-surface, var(--c-surface, #fff));
+    border: 1px solid var(--c-border, var(--c-border, #dfe3ea));
+    border-radius: 4px;
+    color: inherit;
+    height: 38px;
+    padding: 0 10px;
+    width: 130px;
+
+    &:focus {
+      border-color: #365cf5;
+      outline: none;
+    }
+  }
+}
+
+// Fechas "Desde" / "Hasta" (misma altura que los botones: 38px)
+.fecha {
+  align-items: center;
+  display: flex;
+  gap: 6px;
+
+  label {
+    color: var(--c-text, var(--c-text, #5d657b));
+    font-size: 13px;
+    font-weight: 600;
+    margin: 0;
+  }
+}
+
+.nota {
+  color: var(--c-muted, var(--c-muted, #8a94a6));
+  font-size: 12px;
+  margin-top: 10px;
+}
+
+.nota.nota-roja {
+  color: var(--c-bad, #d00000);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.aviso-problema {
+  color: var(--c-bad, #d00000);
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 6px;
+}
+
+.cerrar-aviso {
+  background: transparent;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+}
+
+// Venta encontrada
+.venta {
+  border: 1px solid var(--c-border, var(--c-border, #dfe3ea));
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.plazo {
+  background: var(--c-ok-bg, var(--c-ok-bg, #e3f6e8));
+  border-radius: 30px;
+  color: var(--c-ok, var(--c-ok, #15803d));
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 12px;
+
+  &.plazo-aviso {
+    background: var(--c-warn-bg, var(--c-warn-bg, #fdf3d6));
+    color: var(--c-warn, var(--c-warn, #a16207));
+  }
+}
+
+// Comprobantes anulados o fuera de plazo: en gris y sin botón
+.fila-gris td {
+  background: var(--c-surface-3, var(--c-surface-3, #f1f3f6));
+  color: var(--c-muted, var(--c-muted, #9aa3b2));
+}
+
+.etiqueta-cambios {
+  background: var(--c-warn-bg, var(--c-warn-bg, #fdf3d6));
+  border-radius: 30px;
+  color: var(--c-warn, var(--c-warn, #a16207));
+  font-size: 11px;
+  font-weight: 700;
+  margin-left: 6px;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+
+// Tabla: mismo diseño que Estado SUNAT y el Historial de cajas
+.excel-table {
+  border-collapse: collapse;
+  font-size: 13px;
+  width: 100%;
+
+  th,
+  td {
+    border: 1px solid var(--c-border, var(--c-border, #c9d1de));
+    border-left: none;
+    border-right: none;
+    padding: 12px 8px;
+  }
+
+  th {
+    background: #365cf5;
+    text-align: center;
+    vertical-align: middle;
+
+    h6 {
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      margin: 0;
+    }
+  }
+
+  td {
+    background: var(--c-surface, var(--c-surface, #fff));
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  td.izquierda {
+    text-align: left;
+  }
+
+  td.derecha {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  tbody tr:hover td {
+    background: var(--c-tint, var(--c-tint, #eef3ff));
+  }
+
+  tfoot td {
+    background: var(--c-tint, var(--c-tint, #eef2fb));
+    font-weight: 700;
+  }
+}
+
+// Prenda nueva elegida y buscador dentro del popup
+.prenda-elegida {
+  align-items: center;
+  background: var(--c-tint, var(--c-tint, #eef3ff));
+  border: 1px solid var(--c-border, var(--c-border, #c9d6ff));
+  border-radius: 6px;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 10px 12px;
+
+  small {
+    color: var(--c-text, var(--c-text, #5d657b));
+    display: block;
+  }
+}
+
+.buscador-prenda {
+  position: relative;
+}
+
+.resultados {
+  background: var(--c-surface, var(--c-surface, #fff));
+  border: 1px solid var(--c-border, var(--c-border, #dfe3ea));
+  border-radius: 6px;
+  list-style: none;
+  margin: 4px 0 0;
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 0;
+
+  button {
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--c-border, var(--c-border, #eef0f4));
+    cursor: pointer;
+    display: block;
+    padding: 8px 12px;
+    text-align: left;
+    width: 100%;
+
+    &:hover {
+      background: var(--c-tint, var(--c-tint, #eef3ff));
+    }
+
+    small {
+      color: var(--c-text, var(--c-text, #5d657b));
+      display: block;
+    }
+  }
+}
+
+.modal-content {
+  border: 0;
+  border-radius: 10px;
+}
+
+.modal-footer {
+  border-color: var(--c-border, var(--c-border, #efefef));
+  gap: 10px;
+  padding: 20px 30px;
+}

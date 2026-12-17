@@ -1,0 +1,173 @@
+@if (abierto()) {
+  <!-- ========== modal "Boleta impresa" start ========== -->
+  <div class="modal fade show d-block" data-bs-theme="light" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="modalImpresionTitulo">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalImpresionTitulo">Representación impresa</h5>
+          <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrar()"></button>
+        </div>
+
+        <div class="modal-body">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <button type="button" class="main-btn btn-hover btn-sm" [class.primary-btn]="formato() === 'ticket'" [class.light-btn]="formato() !== 'ticket'" (click)="formato.set('ticket')">Ticket 80 mm</button>
+            <button type="button" class="main-btn btn-hover btn-sm" [class.primary-btn]="formato() === 'a4'" [class.light-btn]="formato() !== 'a4'" (click)="formato.set('a4')">A4</button>
+          </div>
+
+          @if (error()) {
+            <div class="alert alert-danger py-2 mb-0" role="alert">{{ error() }}</div>
+          } @else if (cargando() || !datos()) {
+            <p class="text-center text-muted my-5">Preparando la boleta (firma, hash y QR)...</p>
+          } @else {
+            @let d = datos()!;
+            <div class="fondo">
+              <div class="zona-impresion">
+                @if (formato() === 'ticket') {
+                  <div class="papel ticket">
+                    <h2>{{ d.nombreComercial || d.razonSocial }}</h2>
+                    <div class="c">
+                      @if (d.nombreComercial) {
+                        {{ d.razonSocial }}<br />
+                      }
+                      RUC {{ d.ruc }}<br />
+                      {{ d.direccion }}
+                      @if (d.ubicacion) {
+                        <br />{{ d.ubicacion }}
+                      }
+                      @if (d.telefono) {
+                        <br />Tel. {{ d.telefono }}
+                      }
+                    </div>
+                    <hr />
+                    <div class="c"><b>BOLETA DE VENTA ELECTRÓNICA</b><br />{{ d.numero }}</div>
+                    <hr />
+                    Fecha: {{ fechaCorta(d.fechaEmision) }} {{ d.horaEmision }}<br />
+                    Cliente: {{ d.clienteNombre }}<br />
+                    @if (d.clienteDocumento) {
+                      Doc.: {{ d.clienteDocumento }}<br />
+                    }
+                    <hr />
+                    <table>
+                      <thead>
+                        <tr><th>Cant</th><th>Descripción</th><th class="d">P.U.</th><th class="d">Importe</th></tr>
+                      </thead>
+                      <tbody>
+                        @for (i of d.items; track $index) {
+                          <tr>
+                            <td>{{ i.cantidad }}</td>
+                            <td>{{ i.descripcion }}</td>
+                            <td class="d">{{ dinero(i.precioUnitario) }}</td>
+                            <td class="d">{{ dinero(i.importe) }}</td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                    <hr />
+                    <table class="tot">
+                      @if (d.opGravadas > 0) {
+                        <tr><td>OP. GRAVADAS</td><td class="d">{{ d.moneda }} {{ dinero(d.opGravadas) }}</td></tr>
+                      }
+                      @if (d.opInafectas > 0) {
+                        <tr><td>OP. INAFECTAS</td><td class="d">{{ d.moneda }} {{ dinero(d.opInafectas) }}</td></tr>
+                      }
+                      <tr><td>IGV</td><td class="d">{{ d.moneda }} {{ dinero(d.igv) }}</td></tr>
+                      <tr><td>TOTAL</td><td class="d">{{ d.moneda }} {{ dinero(d.total) }}</td></tr>
+                    </table>
+                    <div class="mt-1">{{ d.totalEnLetras }}</div>
+                    @if (d.esNuevoRus) {
+                      <div class="pie">Operación sujeta al Nuevo RUS</div>
+                    }
+                    @if (noInformada) {
+                      <div class="aviso">DOCUMENTO AÚN NO INFORMADO A SUNAT</div>
+                    }
+                    <img class="qr" [src]="qr()" alt="Código QR de la boleta" width="120" height="120" />
+                    <div class="hash">Hash: {{ d.hash }}</div>
+                    <div class="pie">Representación impresa de la Boleta de Venta Electrónica.</div>
+                  </div>
+                } @else {
+                  <div class="papel a4">
+                    <div class="cab">
+                      <div>
+                        <h2 class="izq">{{ d.nombreComercial || d.razonSocial }}</h2>
+                        @if (d.nombreComercial) {
+                          {{ d.razonSocial }}<br />
+                        }
+                        {{ d.direccion }}
+                        @if (d.ubicacion) {
+                          <br />{{ d.ubicacion }}
+                        }
+                        @if (d.telefono) {
+                          <br />Tel. {{ d.telefono }}
+                        }
+                        @if (d.esNuevoRus) {
+                          <br />Nuevo RUS
+                        }
+                      </div>
+                      <div class="caja">RUC {{ d.ruc }}<br /><b>BOLETA DE VENTA ELECTRÓNICA</b><br />{{ d.numero }}</div>
+                    </div>
+                    <hr />
+                    Fecha de emisión: {{ fechaCorta(d.fechaEmision) }} {{ d.horaEmision }}<br />
+                    Cliente: {{ d.clienteNombre }}
+                    @if (d.clienteDocumento) {
+                      · {{ d.clienteDocumento }}
+                    }
+                    <br />Moneda: SOLES
+                    <table class="det">
+                      <thead>
+                        <tr><th>Cant</th><th>Descripción</th><th class="d">P. unit.</th><th class="d">Importe</th></tr>
+                      </thead>
+                      <tbody>
+                        @for (i of d.items; track $index) {
+                          <tr>
+                            <td>{{ i.cantidad }}</td>
+                            <td>{{ i.descripcion }}</td>
+                            <td class="d">{{ dinero(i.precioUnitario) }}</td>
+                            <td class="d">{{ dinero(i.importe) }}</td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                    <table class="tot totales">
+                      @if (d.opGravadas > 0) {
+                        <tr><td>Op. gravadas</td><td class="d">{{ d.moneda }} {{ dinero(d.opGravadas) }}</td></tr>
+                      }
+                      @if (d.opInafectas > 0) {
+                        <tr><td>Op. inafectas</td><td class="d">{{ d.moneda }} {{ dinero(d.opInafectas) }}</td></tr>
+                      }
+                      <tr><td>IGV</td><td class="d">{{ d.moneda }} {{ dinero(d.igv) }}</td></tr>
+                      <tr><td>Importe total</td><td class="d">{{ d.moneda }} {{ dinero(d.total) }}</td></tr>
+                    </table>
+                    <p>{{ d.totalEnLetras }}</p>
+                    @if (noInformada) {
+                      <div class="aviso">DOCUMENTO AÚN NO INFORMADO A SUNAT</div>
+                    }
+                    <div class="pie-a4">
+                      <img [src]="qr()" alt="Código QR de la boleta" width="110" height="110" />
+                      <div>
+                        <div class="hash izq">Hash: {{ d.hash }}</div>
+                        <div class="mt-2">Representación impresa de la Boleta de Venta Electrónica.</div>
+                      </div>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+            @if (d.hash) {
+              <p class="nota">El hash sale de un certificado de prueba (ambiente BETA): sirve para revisar el formato, no es el de un comprobante real.</p>
+            }
+          }
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="main-btn light-btn btn-hover" (click)="cerrar()">Cerrar</button>
+          <button type="button" class="main-btn primary-btn btn-hover" [disabled]="!datos()" (click)="imprimir()">
+            <span class="mdi mdi-printer me-1"></span>
+            Imprimir
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop fade show"></div>
+  <!-- ========== modal "Boleta impresa" end ========== -->
+}
