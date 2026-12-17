@@ -1,0 +1,124 @@
+@if (abierto()) {
+  <!-- ========== modal "Movimientos por Producto" start ========== -->
+  <div
+    class="modal fade show d-block"
+    data-bs-theme="light"
+    tabindex="-1"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalMovimientosTitulo"
+  >
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalMovimientosTitulo">
+            Movimientos por Producto
+            <small class="producto">({{ producto()?.idProducto }} - {{ producto()?.descripcion }})</small>
+          </h5>
+          <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrar()"></button>
+        </div>
+
+        <div class="modal-body">
+          <div class="d-flex align-items-center gap-2">
+            <div class="select-style-1 mb-0" style="width: 90px">
+              <div class="select-position select-sm">
+                <select title="Filas a mostrar" (change)="cambiarFilas($any($event.target).value)">
+                  <option value="20">20</option>
+                  <option value="50">50</option>
+                  <option value="100">100</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- rango de fechas propio del popup (no cambia el de la página) -->
+            <div class="fecha ms-3">
+              <label for="movDesde">Desde</label>
+              <app-campo-fecha inputId="movDesde" [valor]="desdeSel()" (valorChange)="desdeSel.set($event)" />
+            </div>
+            <div class="fecha">
+              <label for="movHasta">Hasta</label>
+              <app-campo-fecha inputId="movHasta" [valor]="hastaSel()" (valorChange)="hastaSel.set($event)" />
+            </div>
+
+            <!-- buscador: filtra por categoría, material, talla, comprobante o concepto -->
+            <div class="buscador ms-auto">
+              <span class="mdi mdi-magnify"></span>
+              <input
+                type="search"
+                placeholder="Buscar en los movimientos"
+                [value]="filtro()"
+                (input)="filtro.set($any($event.target).value)"
+              />
+            </div>
+          </div>
+
+          @if (error()) {
+            <div class="alert alert-danger py-2 mt-20 mb-0" role="alert">{{ error() }}</div>
+          }
+
+          <div class="table-wrapper table-responsive mt-20">
+            <table class="excel-table">
+              <thead>
+                <tr>
+                  <th><h6>Código</h6></th>
+                  <th><h6>Producto</h6></th>
+                  <th><h6>Material</h6></th>
+                  <th><h6>Talla</h6></th>
+                  <th><h6>Comprobante</h6></th>
+                  <th><h6>Concepto</h6></th>
+                  <th><h6>Fecha</h6></th>
+                  <th><h6>Ingresos</h6></th>
+                  <th><h6>Salidas</h6></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (m of visibles(); track $index) {
+                  <tr>
+                    <td>{{ m.idProducto }}</td>
+                    <td class="izquierda">{{ m.categoria ? m.categoria + ' ' : '' }}{{ producto()?.descripcion }}</td>
+                    <td>
+                      @if (m.material) {
+                        <span class="status-btn pildora-material">{{ m.material }}</span>
+                      }
+                    </td>
+                    <td>{{ m.talla }}</td>
+                    <td>{{ m.comprobante || '-' }}</td>
+                    <td>{{ m.concepto }}</td>
+                    <td>{{ m.fecha | date: 'dd/MM/yyyy HH:mm' }}</td>
+                    <td>{{ m.ingresos || '' }}</td>
+                    <td>{{ m.salidas || '' }}</td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="9">
+                      {{
+                        cargando()
+                          ? 'Cargando movimientos...'
+                          : filtro().trim()
+                            ? 'No hay movimientos que coincidan con la búsqueda.'
+                            : 'No hay movimientos en el rango de fechas.'
+                      }}
+                    </td>
+                  </tr>
+                }
+              </tbody>
+              <tfoot>
+                <tr class="totales">
+                  <td colspan="7" class="derecha">Total:</td>
+                  <td>{{ totalIngresos() }}</td>
+                  <td>{{ totalSalidas() }}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="main-btn light-btn btn-hover" (click)="cerrar()">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop fade show"></div>
+  <!-- ========== modal "Movimientos por Producto" end ========== -->
+}

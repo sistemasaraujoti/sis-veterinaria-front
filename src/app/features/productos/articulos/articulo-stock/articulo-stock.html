@@ -1,0 +1,120 @@
+@if (abierto()) {
+  <!-- ========== modal "Aumentar / Disminuir Stock" start ========== -->
+  <div
+    class="modal fade show d-block"
+    data-bs-theme="light"
+    tabindex="-1"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalStockTitulo"
+  >
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalStockTitulo">
+            {{ modo() === 'aumentar' ? 'Aumentar Stock' : 'Disminuir Stock' }}
+          </h5>
+          <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrar()"></button>
+        </div>
+
+        <div class="modal-body">
+          <!-- datos del producto seleccionado -->
+          <p class="dato"><strong>Código:</strong> {{ producto()?.idProducto }}</p>
+          <p class="dato"><strong>Producto:</strong> {{ producto()?.categoria ? producto()?.categoria + ' ' : '' }}{{ producto()?.descripcion }}</p>
+          <p class="dato"><strong>Material:</strong> {{ producto()?.material }}</p>
+          <p class="dato"><strong>Stock:</strong> {{ producto()?.stock }}</p>
+
+          <hr />
+
+          <div class="input-style-1">
+            <label>
+              <span
+                class="mdi me-1"
+                [class.mdi-plus-circle]="modo() === 'aumentar'"
+                [class.mdi-minus-circle]="modo() === 'disminuir'"
+              ></span>
+              {{ modo() === 'aumentar' ? 'Agregar al Stock' : 'Quitar del Stock' }}
+            </label>
+            <input
+              type="number"
+              min="1"
+              step="1"
+              [placeholder]="modo() === 'aumentar' ? 'Ingrese cantidad a agregar al Stock' : 'Ingrese cantidad a quitar del Stock'"
+              [value]="cantidad() ?? ''"
+              (input)="cantidad.set(leerNumero($event))"
+            />
+            @if (excedeStock()) {
+              <small class="text-danger">La cantidad no puede ser mayor al stock disponible ({{ limiteQuitar() }}).</small>
+            }
+          </div>
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="select-style-1">
+                <label>Talla</label>
+                <div class="select-position">
+                  <select class="light-bg" (change)="tallaSel.set($any($event.target).value)">
+                    <option value="" [selected]="tallaSel() === ''">
+                      {{ cargando() ? 'Cargando tallas...' : 'Seleccione una Talla' }}
+                    </option>
+                    @for (t of tallas(); track t.idTalla) {
+                      <option [value]="t.idTalla" [selected]="t.idTalla === tallaSel()">{{ t.descripcion }}</option>
+                    }
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="input-style-1">
+                <label>Stock <span class="text-danger">*</span></label>
+                <input type="number" placeholder="Stock" [value]="stockTallaNuevo() ?? ''" disabled />
+              </div>
+            </div>
+          </div>
+
+          <p class="nuevo-stock"><strong>Nuevo Stock:</strong> {{ nuevoStock() }}</p>
+
+          @if (errorGuardar()) {
+            <div class="alert alert-danger py-2" role="alert">{{ errorGuardar() }}</div>
+          }
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="main-btn light-btn btn-hover" (click)="cerrar()">Cancelar</button>
+          <button type="button" class="main-btn primary-btn btn-hover" [disabled]="guardando()" (click)="guardar()">
+            {{ guardando() ? 'Guardando...' : 'Guardar' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop fade show"></div>
+
+  @if (exito()) {
+    <!-- popup de éxito: se cierra con Aceptar -->
+    <div
+      class="modal fade show d-block modal-confirmar"
+      data-bs-theme="light"
+      tabindex="-1"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="exitoStockTitulo"
+    >
+      <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+          <div class="modal-body text-center pb-3">
+            <h5 id="exitoStockTitulo" class="mb-2">Stock actualizado</h5>
+            <p class="mb-0">
+              El stock se {{ modo() === 'aumentar' ? 'aumentó' : 'disminuyó' }} correctamente.
+            </p>
+          </div>
+          <div class="modal-footer justify-content-center">
+            <button type="button" class="main-btn primary-btn btn-hover" (click)="aceptarExito()">Aceptar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-backdrop fade show backdrop-confirmar"></div>
+  }
+  <!-- ========== modal "Aumentar / Disminuir Stock" end ========== -->
+}

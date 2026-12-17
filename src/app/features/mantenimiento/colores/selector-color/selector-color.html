@@ -1,0 +1,37 @@
+<div
+  class="cuadro"
+  [style.background]="fondoCuadro()"
+  (pointerdown)="iniciarCuadro($event)"
+  (pointermove)="moverCuadro($event)"
+>
+  <div class="punto" [style.left.%]="s() * 100" [style.top.%]="(1 - v()) * 100"></div>
+</div>
+
+<div class="tono" (pointerdown)="iniciarTono($event)" (pointermove)="moverTono($event)">
+  <div class="punto" [style.left.%]="(h() / 360) * 100" [style.background]="'hsl(' + h() + ', 100%, 50%)'"></div>
+</div>
+
+<div class="fila">
+  <span class="muestra" [style.background]="hex()"></span>
+  <input
+    type="text"
+    class="hex"
+    maxlength="7"
+    placeholder="#RRGGBB"
+    aria-label="Código del color"
+    [value]="hex()"
+    (input)="escribirHex($any($event.target).value)"
+  />
+  @if (hayGotero) {
+    <button type="button" class="gotero" title="Tomar un color de la pantalla" (click)="gotero()">
+      <span class="mdi mdi-eyedropper"></span>
+    </button>
+  }
+  <span class="ayuda">o toca uno de la base</span>
+</div>
+
+<div class="base">
+  @for (c of base; track c) {
+    <button type="button" [style.background]="c" [title]="c" [attr.aria-label]="'Color ' + c" (click)="elegirBase(c)"></button>
+  }
+</div>

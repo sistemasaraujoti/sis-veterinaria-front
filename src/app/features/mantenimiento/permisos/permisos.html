@@ -1,0 +1,380 @@
+<!-- ========== title-wrapper start ========== -->
+<div class="title-wrapper pt-30">
+  <div class="row align-items-center">
+    <div class="col-md-6">
+      <div class="title">
+        <h2></h2>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="breadcrumb-wrapper">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+              <a routerLink="/app/dashboard">Dashboard</a>
+            </li>
+            <li class="breadcrumb-item">Mantenimiento</li>
+            <li class="breadcrumb-item active" aria-current="page">Permisos</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ========== title-wrapper end ========== -->
+
+<div class="card-style mb-30">
+  <div class="d-flex justify-content-between align-items-center mb-15">
+    <h6 class="mb-0">Permisos de acceso al sistema</h6>
+  </div>
+
+  <nav class="pestanas" aria-label="Secciones de permisos">
+    <button type="button" [class.activa]="pestana() === 'usuarios'" (click)="elegirPestana('usuarios')">Usuarios</button>
+    <button type="button" [class.activa]="pestana() === 'perfiles'" (click)="elegirPestana('perfiles')">Perfiles y menús</button>
+  </nav>
+
+  @if (mensajeOk()) {
+    <div class="alert alert-success py-2" role="alert">{{ mensajeOk() }}</div>
+  }
+  @if (mensajeError()) {
+    <div class="alert alert-danger py-2" role="alert">{{ mensajeError() }}</div>
+  }
+
+  @if (cargando()) {
+    <p class="texto-suave mb-0">Cargando...</p>
+  } @else {
+    <!-- ======================= USUARIOS ======================= -->
+    @if (pestana() === 'usuarios') {
+      <div class="barra">
+        <div class="buscador">
+          <i class="lni lni-search-alt"></i>
+          <input
+            type="text"
+            placeholder="Buscar por DNI o nombre..."
+            [value]="filtro()"
+            (input)="filtro.set($any($event.target).value)"
+          />
+        </div>
+        <select [value]="filtroEstado()" (change)="filtroEstado.set($any($event.target).value)" aria-label="Filtrar por estado">
+          <option value="todos">Todos los estados</option>
+          <option value="1">Habilitados</option>
+          <option value="0">Deshabilitados</option>
+        </select>
+        <select [value]="filtroPerfil()" (change)="filtroPerfil.set($any($event.target).value)" aria-label="Filtrar por perfil">
+          <option value="">Todos los perfiles</option>
+          <option value="none">Sin perfil</option>
+          @for (p of perfiles(); track p.codPerfil) {
+            <option [value]="p.codPerfil">{{ p.nombre }}</option>
+          }
+        </select>
+        <div class="derecha">
+          <button type="button" class="main-btn primary-btn btn-hover btn-sm" (click)="abrirNuevoUsuario()">+ Nuevo usuario</button>
+        </div>
+      </div>
+
+      <div class="tabla-wrap">
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th>DNI</th>
+              <th>Nombre</th>
+              <th>Perfil</th>
+              <th>Estado</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (u of usuariosVisibles(); track u.dni) {
+              <tr [class.apagada]="u.estado !== '1'">
+                <td>{{ u.dni }}</td>
+                <td>
+                  {{ u.nombreCompleto }}
+                  @if (u.dni === miDni()) {
+                    <span class="chip gris">Tú</span>
+                  }
+                </td>
+                <td>
+                  @if (u.perfil) {
+                    <span class="chip azul">{{ u.perfil }}</span>
+                  } @else {
+                    <span class="chip amb">Sin perfil</span>
+                  }
+                </td>
+                <td>
+                  <span class="chip" [class.ok]="u.estado === '1'" [class.gris]="u.estado !== '1'">
+                    {{ u.estado === '1' ? 'Habilitado' : 'Deshabilitado' }}
+                  </span>
+                </td>
+                <td>
+                  <div class="acciones">
+                    <button type="button" class="mini" (click)="abrirEditarUsuario(u)">Editar</button>
+                    @if (u.estado === '1') {
+                      <button
+                        type="button"
+                        class="mini peligro"
+                        [disabled]="u.dni === miDni()"
+                        [title]="u.dni === miDni() ? 'No puede deshabilitar su propio usuario' : ''"
+                        (click)="cambiarEstadoUsuario(u)"
+                      >
+                        Deshabilitar
+                      </button>
+                    } @else {
+                      <button type="button" class="mini" (click)="cambiarEstadoUsuario(u)">Habilitar</button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="texto-suave text-center py-4">No hay usuarios que coincidan con el filtro.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="ayuda mt-2 mb-0">
+        Un usuario deshabilitado no puede iniciar sesión. Un usuario "Sin perfil" conserva los permisos que ya tenía.
+      </p>
+    }
+
+    <!-- ======================= PERFILES Y MENÚS ======================= -->
+    @if (pestana() === 'perfiles') {
+      <div class="perfiles">
+        <div class="col-perfiles">
+          <div class="d-flex align-items-center mb-10">
+            <strong>Perfiles</strong>
+            <button type="button" class="main-btn primary-btn btn-hover btn-sm ms-auto" (click)="abrirNuevoPerfil()">+ Nuevo</button>
+          </div>
+          <ul class="lista-perfiles">
+            @for (p of perfiles(); track p.codPerfil) {
+              <li>
+                <button type="button" class="perfil" [class.sel]="p.codPerfil === perfilSel()" (click)="elegirPerfil(p.codPerfil)">
+                  <span>
+                    <b>{{ p.nombre }}</b>
+                    <span class="sub">{{ p.codPerfil }} · {{ p.usuarios }} usuario(s)@if (p.estado !== '1') { · deshabilitado }</span>
+                  </span>
+                  <span class="chip num" [class.azul]="p.menus > 0" [class.gris]="p.menus === 0">{{ p.menus }} menús</span>
+                </button>
+              </li>
+            }
+          </ul>
+        </div>
+
+        <div class="col-menus">
+          @if (perfilActual(); as p) {
+            <div class="d-flex align-items-center flex-wrap gap-2 mb-10">
+              <strong>Menús del perfil: {{ p.nombre }}</strong>
+              <div class="derecha">
+                <button type="button" class="mini" (click)="marcarTodo(true)">Marcar todo</button>
+                <button type="button" class="mini" (click)="marcarTodo(false)">Quitar todo</button>
+                <button type="button" class="mini" (click)="abrirEditarPerfil()">Renombrar</button>
+                @if (p.codPerfil !== '01') {
+                  <button type="button" class="mini" [class.peligro]="p.estado === '1'" (click)="cambiarEstadoPerfil()">
+                    {{ p.estado === '1' ? 'Deshabilitar' : 'Habilitar' }}
+                  </button>
+                }
+              </div>
+            </div>
+
+            <div class="alert alert-info py-2">
+              Al guardar, se actualizan los menús de <b>todos los usuarios</b> que tengan este perfil. Si marca una opción, se incluye
+              también su menú principal. Los cambios se ven al volver a iniciar sesión.
+            </div>
+            @if (esAdmin()) {
+              <div class="alert alert-warning py-2">
+                El perfil Administrador siempre conserva <b>Mantenimiento</b> y <b>Permisos</b> para que nadie quede sin acceso a esta
+                pantalla.
+              </div>
+            }
+
+            <div class="arbol">
+              @for (g of grupos(); track g.padre.codMenu) {
+                <div class="grupo">
+                  <div class="padre">
+                    <label>
+                      <input
+                        type="checkbox"
+                        [checked]="estaMarcado(g.padre.codMenu)"
+                        [disabled]="fijo(g.padre.codMenu)"
+                        (change)="alternarPadre(g)"
+                      />
+                      {{ g.padre.nombreMenu }}
+                    </label>
+                    <small>{{ g.padre.codMenu }}</small>
+                  </div>
+                  @for (h of g.hijos; track h.codMenu) {
+                    <label class="hijo">
+                      <input
+                        type="checkbox"
+                        [checked]="estaMarcado(h.codMenu)"
+                        [disabled]="fijo(h.codMenu)"
+                        (change)="alternarHijo(g, h)"
+                      />
+                      {{ h.nombreMenu }}
+                      <span class="cod">{{ h.codMenu }}</span>
+                    </label>
+                  }
+                </div>
+              }
+            </div>
+
+            <div class="barra-guardar">
+              <button type="button" class="main-btn primary-btn btn-hover btn-sm" [disabled]="guardando() || !hayCambios()" (click)="guardarMenus()">
+                {{ guardando() ? 'Guardando...' : 'Guardar menús del perfil' }}
+              </button>
+              <button type="button" class="main-btn light-btn btn-hover btn-sm" [disabled]="guardando() || !hayCambios()" (click)="descartar()">
+                Descartar cambios
+              </button>
+              <span class="ayuda">{{ totalMarcados() }} menús marcados@if (hayCambios()) { · hay cambios sin guardar }</span>
+            </div>
+          } @else {
+            <p class="texto-suave mb-0">Elija o cree un perfil para marcar sus menús.</p>
+          }
+        </div>
+      </div>
+    }
+  }
+</div>
+
+<!-- ======================= POPUP USUARIO ======================= -->
+@if (modalUsuario()) {
+  <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="usuarioTitulo" (click)="cerrarModalUsuario()">
+    <div class="modal-dialog modal-dialog-centered" (click)="$event.stopPropagation()">
+      <div class="modal-content">
+        <div class="modal-body">
+          <h5 id="usuarioTitulo" class="mb-3">{{ editandoUsuario() ? 'Editar usuario' : 'Nuevo usuario' }}</h5>
+
+          <div class="row">
+            <div class="col-sm-7">
+              <div class="input-style-1">
+                <label>DNI <span class="text-danger">*</span></label>
+                <input
+                  type="text"
+                  maxlength="20"
+                  [value]="form().dni"
+                  [disabled]="editandoUsuario() !== null"
+                  (input)="campo('dni', $any($event.target).value)"
+                />
+              </div>
+            </div>
+            <div class="col-sm-5">
+              <div class="select-style-1">
+                <label>Género</label>
+                <div class="select-position">
+                  <select [value]="form().genero" (change)="campo('genero', $any($event.target).value)">
+                    <option value="" [selected]="form().genero === ''">-</option>
+                    <option value="M" [selected]="form().genero === 'M'">Masculino</option>
+                    <option value="F" [selected]="form().genero === 'F'">Femenino</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="input-style-1">
+            <label>Nombres <span class="text-danger">*</span></label>
+            <input type="text" maxlength="50" [value]="form().nombre" (input)="campo('nombre', $any($event.target).value)" />
+          </div>
+
+          <div class="row">
+            <div class="col-sm-6">
+              <div class="input-style-1">
+                <label>Apellido paterno <span class="text-danger">*</span></label>
+                <input type="text" maxlength="50" [value]="form().paterno" (input)="campo('paterno', $any($event.target).value)" />
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="input-style-1">
+                <label>Apellido materno</label>
+                <input type="text" maxlength="50" [value]="form().materno" (input)="campo('materno', $any($event.target).value)" />
+              </div>
+            </div>
+          </div>
+
+          <div class="select-style-1">
+            <label>Perfil</label>
+            <div class="select-position">
+              <select [value]="form().codPerfil" (change)="campo('codPerfil', $any($event.target).value)">
+                <option value="" [selected]="form().codPerfil === ''">Sin perfil</option>
+                @for (p of perfilesHabilitados(); track p.codPerfil) {
+                  <option [value]="p.codPerfil" [selected]="p.codPerfil === form().codPerfil">{{ p.nombre }}</option>
+                }
+              </select>
+            </div>
+            <p class="ayuda mb-0">El perfil decide qué menús ve. Se arman en la pestaña "Perfiles y menús".</p>
+          </div>
+
+          <div class="row mt-3">
+            <div class="col-sm-6">
+              <div class="input-style-1">
+                <label>Clave @if (!editandoUsuario()) { <span class="text-danger">*</span> }</label>
+                <input type="password" autocomplete="new-password" [value]="form().clave" (input)="campo('clave', $any($event.target).value)" />
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="input-style-1">
+                <label>Repetir clave</label>
+                <input
+                  type="password"
+                  autocomplete="new-password"
+                  [value]="clave2()"
+                  (input)="clave2.set($any($event.target).value)"
+                  (keydown.enter)="guardarUsuario()"
+                />
+              </div>
+            </div>
+          </div>
+          <p class="ayuda">Mínimo 6 caracteres.@if (editandoUsuario()) { Déjela vacía para no cambiarla. }</p>
+
+          @if (errorForm()) {
+            <div class="alert alert-danger py-2 mb-0" role="alert">{{ errorForm() }}</div>
+          }
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="main-btn light-btn btn-hover" [disabled]="guardando()" (click)="cerrarModalUsuario()">Cancelar</button>
+          <button type="button" class="main-btn primary-btn btn-hover" [disabled]="guardando()" (click)="guardarUsuario()">
+            {{ guardando() ? 'Guardando...' : 'Guardar' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop fade show"></div>
+}
+
+<!-- ======================= POPUP PERFIL ======================= -->
+@if (modalPerfil()) {
+  <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="perfilTitulo" (click)="cerrarModalPerfil()">
+    <div class="modal-dialog modal-dialog-centered modal-sm" (click)="$event.stopPropagation()">
+      <div class="modal-content">
+        <div class="modal-body">
+          <h5 id="perfilTitulo" class="mb-3">{{ editandoPerfil() ? 'Renombrar perfil' : 'Nuevo perfil' }}</h5>
+          <div class="input-style-1">
+            <label>Nombre del perfil <span class="text-danger">*</span></label>
+            <input
+              type="text"
+              maxlength="40"
+              placeholder="Ej.: Vendedor, Almacén, Contador"
+              [value]="nombrePerfil()"
+              (input)="nombrePerfil.set($any($event.target).value)"
+              (keydown.enter)="guardarPerfil()"
+            />
+          </div>
+          @if (!editandoPerfil()) {
+            <p class="ayuda">Después de crearlo, marque sus menús en el árbol y guarde.</p>
+          }
+          @if (errorForm()) {
+            <div class="alert alert-danger py-2 mb-0" role="alert">{{ errorForm() }}</div>
+          }
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="main-btn light-btn btn-hover" [disabled]="guardando()" (click)="cerrarModalPerfil()">Cancelar</button>
+          <button type="button" class="main-btn primary-btn btn-hover" [disabled]="guardando()" (click)="guardarPerfil()">
+            {{ guardando() ? 'Guardando...' : 'Guardar' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop fade show"></div>
+}

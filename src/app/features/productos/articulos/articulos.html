@@ -1,0 +1,148 @@
+<!-- ========== title-wrapper start ========== -->
+<div class="title-wrapper pt-30">
+  <div class="row align-items-center">
+    <div class="col-md-6">
+      <div class="title">
+        <h2></h2>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="breadcrumb-wrapper">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+              <a routerLink="/app/dashboard">Dashboard</a>
+            </li>
+            <li class="breadcrumb-item">Productos</li>
+            <li class="breadcrumb-item active" aria-current="page">Artículos</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ========== title-wrapper end ========== -->
+
+<div class="row">
+  <div class="col-12">
+    <!-- input style start -->
+    <div class="card-style mb-30">
+      <div class="d-flex justify-content-between align-items-center mb-15">
+        <h6 class="mb-0">Lista de Productos</h6>
+        <button type="button" class="main-btn primary-btn-outline rounded-full btn-hover" (click)="modalAbierto.set(true)">
+          <span class="mdi mdi-plus-thick me-1"></span>
+          Nuevo
+        </button>
+      </div>
+      <hr class="mt-0" />
+
+      <div class="d-flex align-items-center gap-2">
+        <button type="button" class="main-btn success-btn-outline square-btn btn-hover d-flex align-items-center justify-content-center p-0" style="width: 38px; height: 38px" title="Exportar a Excel">
+          <span class="mdi mdi-file-excel fs-5"></span>
+        </button>
+        <button type="button" class="main-btn primary-btn-outline square-btn btn-hover d-flex align-items-center justify-content-center p-0" style="width: 38px; height: 38px" title="Imprimir">
+          <span class="mdi mdi-printer fs-5"></span>
+        </button>
+        <div class="select-style-1 mb-0" style="width: 90px">
+          <div class="select-position select-sm">
+            <select title="Filas por página" (change)="cambiarFilas($any($event.target).value)">
+              <option value="10">10</option>
+              <option value="20">20</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- buscador: filtra la tabla por código, categoría o producto -->
+        <div class="buscador ms-auto">
+          <span class="mdi mdi-magnify"></span>
+          <input
+            type="search"
+            placeholder="Buscar por código, categoría, material o producto"
+            [value]="filtro()"
+            (input)="filtro.set($any($event.target).value)"
+          />
+        </div>
+      </div>
+
+      <div class="table-wrapper table-responsive mt-20">
+        <table class="excel-table">
+          <thead>
+            <tr>
+              <th><h6>Código</h6></th>
+              <th><h6>Categoría</h6></th>
+              <th><h6>Producto</h6></th>
+              <th><h6>Material</h6></th>
+              <!-- columnas ocultas por ahora (prueba de diseño): P. Compra y P. Venta
+              <th><h6>P. Compra</h6></th>
+              <th><h6>P. Venta</h6></th>
+              -->
+              <th><h6>Disp.</h6></th>
+              <th><h6>Stock</h6></th>
+              <th><h6>Min. Stock</h6></th>
+              <th><h6>Opciones</h6></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of visibles(); track p.idProducto + p.idMaterial) {
+              <tr [class.resaltado]="p.idProducto === idResaltado()">
+                <td>{{ p.idProducto }}</td>
+                <td>{{ p.categoria }}</td>
+                <td>{{ p.descripcion }}</td>
+                <td>
+                  @if (p.material) {
+                    <span class="status-btn pildora-material">{{ p.material }}</span>
+                  }
+                </td>
+                <!-- columnas ocultas por ahora (prueba de diseño): P. Compra y P. Venta
+                <td class="num">{{ p.precioCompra | number: '1.2-2' }}</td>
+                <td class="num">{{ p.precioVenta | number: '1.2-2' }}</td>
+                -->
+                <td>
+                  @if (p.tallas) {
+                    <span
+                      class="status-btn"
+                      [class.success-btn]="p.tallas.trim().toLowerCase() !== 'sin stock'"
+                      [class.close-btn]="p.tallas.trim().toLowerCase() === 'sin stock'"
+                    >{{ p.tallas.replaceAll(',', ', ') }}</span>
+                  }
+                </td>
+                <td class="num">{{ p.stock }}</td>
+                <td class="num">{{ p.stockMinimo }}</td>
+                <td class="centro">
+                  <div class="action d-flex justify-content-center gap-2">
+                    <button type="button" class="text-primary" title="Editar" (click)="editar(p)"><i class="lni lni-pencil"></i></button>
+                    <button type="button" class="text-success" title="Agregar stock" (click)="aumentarStock(p)"><i class="mdi mdi-plus-circle-outline"></i></button>
+                    <button type="button" class="text-warning" title="Quitar stock" (click)="disminuirStock(p)"><i class="mdi mdi-minus-circle-outline"></i></button>
+                    <button type="button" class="text-danger" title="Eliminar"><i class="lni lni-trash-can"></i></button>
+                    <button type="button" class="text-info" title="Ver imagen" (click)="abrirFoto(p)"><i class="mdi mdi-image-outline"></i></button>
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="8" class="centro">
+                  {{
+                    cargando()
+                      ? 'Cargando productos...'
+                      : filtro().trim()
+                        ? 'No hay productos que coincidan con la búsqueda.'
+                        : 'No hay productos registrados.'
+                  }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <!-- end card -->
+  </div>
+</div>
+
+<app-articulo-form [(abierto)]="modalAbierto" />
+<app-articulo-editar [(abierto)]="editarAbierto" [producto]="productoEditar()" (actualizado)="productoActualizado($event)" />
+<app-articulo-stock [(abierto)]="stockAbierto" [producto]="productoStock()" modo="aumentar" (actualizado)="productoActualizado($event)" />
+<app-articulo-stock [(abierto)]="disminuirAbierto" [producto]="productoStock()" modo="disminuir" (actualizado)="productoActualizado($event)" />
+<app-articulo-foto [(abierto)]="fotoAbierto" [producto]="productoFoto()" />

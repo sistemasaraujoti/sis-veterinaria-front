@@ -1,0 +1,165 @@
+@if (abierto()) {
+  <!-- ========== modal "Registrar Proveedor" start ========== -->
+  <div
+    class="modal fade show d-block"
+    data-bs-theme="light"
+    tabindex="-1"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalProveedorTitulo"
+  >
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalProveedorTitulo">{{ proveedor() ? 'Actualizar Proveedor' : 'Registrar Proveedor' }}</h5>
+          <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrar()"></button>
+        </div>
+
+        <div class="modal-body">
+          <div class="row g-3 mb-3">
+            <!-- panel 1: datos indispensables -->
+            <div class="col-lg-6">
+              <div class="panel">
+                <h6 class="panel-titulo"><span class="mdi mdi-account-check-outline me-1"></span>Datos indispensables</h6>
+
+                <div class="row">
+                  <div class="col-md-5">
+                    <div class="input-style-1">
+                      <label>RUC <span class="text-danger">*</span></label>
+                      <input
+                        type="text"
+                        inputmode="numeric"
+                        placeholder="11 dígitos"
+                        maxlength="11"
+                        [readOnly]="!!proveedor()"
+                        [value]="ruc()"
+                        (input)="escribirRuc($event)"
+                      />
+                    </div>
+                  </div>
+                  <div class="col-md-7">
+                    <div class="input-style-1">
+                      <label>Razón social <span class="text-danger">*</span></label>
+                      <input
+                        type="text"
+                        placeholder="Razón social"
+                        maxlength="100"
+                        [value]="razonSocial()"
+                        (input)="razonSocial.set($any($event.target).value)"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- panel 2: datos adicionales (opcionales) -->
+            <div class="col-lg-6">
+              <div class="panel">
+                <h6 class="panel-titulo">
+                  <span class="mdi mdi-card-account-details-outline me-1"></span>Datos adicionales
+                  <small class="opcional">(opcionales)</small>
+                </h6>
+
+                <div class="row">
+                  <div class="col-12">
+                    <div class="input-style-1">
+                      <label>Dirección</label>
+                      <input
+                        type="text"
+                        placeholder="Dirección"
+                        maxlength="100"
+                        [value]="direccion()"
+                        (input)="direccion.set($any($event.target).value)"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row">
+                  <div class="col-md-7">
+                    <div class="input-style-1">
+                      <label>Correo electrónico</label>
+                      <input
+                        type="email"
+                        placeholder="correo@ejemplo.com"
+                        maxlength="50"
+                        [value]="correo()"
+                        (input)="correo.set($any($event.target).value)"
+                      />
+                    </div>
+                  </div>
+                  <div class="col-md-5">
+                    <div class="input-style-1">
+                      <label>Teléfono</label>
+                      <input
+                        type="text"
+                        inputmode="tel"
+                        placeholder="Teléfono"
+                        maxlength="10"
+                        [value]="telefono()"
+                        (input)="escribirTelefono($event)"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          @if (error()) {
+            <div class="alert alert-danger py-2" role="alert">{{ error() }}</div>
+          }
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="main-btn light-btn btn-hover" (click)="cerrar()">Cerrar</button>
+          <button type="button" class="main-btn primary-btn btn-hover" [disabled]="guardando()" (click)="registrar()">
+            {{ guardando() ? 'Guardando...' : proveedor() ? 'Actualizar' : 'Registrar' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop fade show"></div>
+
+  @if (confirmando()) {
+    <!-- confirmación antes de guardar: solo se cierra con Sí o No -->
+    <div class="modal fade show d-block modal-confirmar" data-bs-theme="light" tabindex="-1" role="alertdialog" aria-modal="true" aria-labelledby="confirmarProveedorTitulo">
+      <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+          <div class="modal-body text-center pb-3">
+            <h5 id="confirmarProveedorTitulo" class="mb-2">{{ proveedor() ? 'Actualizar proveedor' : 'Registrar proveedor' }}</h5>
+            <p class="mb-0">¿Seguro que desea {{ proveedor() ? 'actualizar' : 'registrar' }} este proveedor?</p>
+          </div>
+          <div class="modal-footer justify-content-center">
+            <button type="button" class="main-btn primary-btn btn-hover" [disabled]="guardando()" (click)="confirmarGuardar()">
+              {{ guardando() ? 'Guardando...' : 'Sí' }}
+            </button>
+            <button type="button" class="main-btn light-btn btn-hover" [disabled]="guardando()" (click)="cancelarConfirmacion()">No</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-backdrop fade show backdrop-confirmar"></div>
+  }
+
+  @if (exito()) {
+    <!-- popup de éxito: se cierra con Aceptar -->
+    <div class="modal fade show d-block modal-confirmar" data-bs-theme="light" tabindex="-1" role="alertdialog" aria-modal="true" aria-labelledby="exitoProveedorTitulo">
+      <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+          <div class="modal-body text-center pb-3">
+            <h5 id="exitoProveedorTitulo" class="mb-2">{{ proveedor() ? 'Actualizado con éxito' : 'Registrado con éxito' }}</h5>
+            <p class="mb-0">{{ exito() }}</p>
+          </div>
+          <div class="modal-footer justify-content-center">
+            <button type="button" class="main-btn primary-btn btn-hover" (click)="aceptarExito()">Aceptar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-backdrop fade show backdrop-confirmar"></div>
+  }
+  <!-- ========== modal "Registrar Proveedor" end ========== -->
+}
